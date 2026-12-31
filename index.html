@@ -1,0 +1,2326 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>Botiquín.exe - Stock de Pastillas (Windows 95)</title>
+  <style>
+    :root {
+      --desk: #008080;
+      --face: #c0c0c0;
+      --light: #ffffff;
+      --hi: #dfdfdf;
+      --shadow: #808080;
+      --dark: #000000;
+      --navy: #000080;
+      --navy-2: #1084d0;
+      --field: #ffffff;
+      --ink: #000000;
+      --ok: #008000;
+      --warn: #b8860b;
+      --err: #c00000;
+      --font: Tahoma, "MS Sans Serif", Verdana, Geneva, sans-serif;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    [hidden] {
+      display: none !important;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      min-height: 100%;
+      background-color: var(--desk);
+      color: var(--ink);
+      font-family: var(--font);
+      font-size: 13px;
+      line-height: 1.35;
+      overflow-x: hidden;
+    }
+
+    body {
+      padding: 12px 12px 48px 12px;
+      display: flex;
+      flex-direction: column;
+    }
+
+    /* Bordes 3D clásicos de Windows 95/98 */
+    .win-raised {
+      background: var(--face);
+      border-top: 2px solid var(--light);
+      border-left: 2px solid var(--light);
+      border-right: 2px solid var(--dark);
+      border-bottom: 2px solid var(--dark);
+      box-shadow: inset 1px 1px 0 var(--hi), inset -1px -1px 0 var(--shadow);
+    }
+
+    .win-sunken {
+      background: var(--field);
+      border-top: 2px solid var(--shadow);
+      border-left: 2px solid var(--shadow);
+      border-right: 2px solid var(--light);
+      border-bottom: 2px solid var(--light);
+      box-shadow: inset 1px 1px 0 var(--dark), inset -1px -1px 0 var(--hi);
+    }
+
+    .win-panel {
+      background: var(--face);
+      border-top: 1px solid var(--shadow);
+      border-left: 1px solid var(--shadow);
+      border-right: 1px solid var(--light);
+      border-bottom: 1px solid var(--light);
+    }
+
+    /* Botones clásicos */
+    .btn {
+      font-family: var(--font);
+      font-size: 13px;
+      color: var(--ink);
+      background: var(--face);
+      border-top: 2px solid var(--light);
+      border-left: 2px solid var(--light);
+      border-right: 2px solid var(--dark);
+      border-bottom: 2px solid var(--dark);
+      box-shadow: inset 1px 1px 0 var(--hi), inset -1px -1px 0 var(--shadow);
+      padding: 4px 12px;
+      cursor: pointer;
+      user-select: none;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+      white-space: nowrap;
+    }
+
+    .btn:active:not(:disabled),
+    .btn.pressed {
+      border-top: 2px solid var(--dark);
+      border-left: 2px solid var(--dark);
+      border-right: 2px solid var(--light);
+      border-bottom: 2px solid var(--light);
+      box-shadow: inset 1px 1px 0 var(--shadow);
+      padding: 5px 11px 3px 13px;
+    }
+
+    .btn:focus-visible {
+      outline: 1px dotted #000;
+      outline-offset: -4px;
+    }
+
+    .btn:disabled {
+      color: var(--shadow);
+      text-shadow: 1px 1px 0 var(--light);
+      cursor: default;
+    }
+
+    .btn-sm {
+      padding: 2px 8px;
+      font-size: 12px;
+    }
+
+    .btn-sm:active:not(:disabled),
+    .btn-sm.pressed {
+      padding: 3px 7px 1px 9px;
+    }
+
+    .btn-primary {
+      font-weight: bold;
+    }
+
+    /* Escritorio e íconos */
+    .desktop {
+      flex: 1;
+      display: flex;
+      justify-content: center;
+      align-items: flex-start;
+      gap: 14px;
+      width: 100%;
+      max-width: 1260px;
+      margin: 0 auto;
+    }
+
+    .desktop-icons {
+      width: 82px;
+      flex-shrink: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+      padding-top: 4px;
+    }
+
+    .desktop-icon {
+      width: 80px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+      gap: 4px;
+      cursor: pointer;
+      user-select: none;
+      padding: 4px 2px;
+    }
+
+    .desktop-icon span {
+      color: #fff;
+      font-size: 11px;
+      padding: 1px 3px;
+      text-shadow: 1px 1px 0 #000;
+      word-break: break-word;
+    }
+
+    .desktop-icon:hover span,
+    .desktop-icon:active span {
+      background: var(--navy);
+      outline: 1px dotted #ffff00;
+    }
+
+    /* Ventana principal */
+    .win-window {
+      flex: 1;
+      min-width: 0;
+      max-width: 820px;
+      padding: 2px;
+      box-shadow: 3px 3px 0 rgba(0, 0, 0, 0.35);
+    }
+
+    /* Barra de título */
+    .titlebar {
+      background: linear-gradient(90deg, var(--navy), var(--navy-2));
+      color: #fff;
+      padding: 3px 4px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-weight: bold;
+      font-size: 13px;
+      user-select: none;
+      gap: 6px;
+    }
+
+    .titlebar-left {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      min-width: 0;
+    }
+
+    .titlebar-left span {
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .title-controls {
+      display: flex;
+      gap: 2px;
+      flex-shrink: 0;
+    }
+
+    .ctrl-btn {
+      width: 18px;
+      height: 16px;
+      font-family: var(--font);
+      font-size: 11px;
+      font-weight: bold;
+      line-height: 1;
+      padding: 0;
+      background: var(--face);
+      color: #000;
+      border-top: 2px solid var(--light);
+      border-left: 2px solid var(--light);
+      border-right: 2px solid var(--dark);
+      border-bottom: 2px solid var(--dark);
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .ctrl-btn:active {
+      border-top: 2px solid var(--dark);
+      border-left: 2px solid var(--dark);
+      border-right: 2px solid var(--light);
+      border-bottom: 2px solid var(--light);
+    }
+
+    /* Barra de menú */
+    .menubar {
+      display: flex;
+      gap: 2px;
+      padding: 2px 4px;
+      border-bottom: 1px solid var(--shadow);
+      font-size: 12px;
+      position: relative;
+      background: var(--face);
+    }
+
+    .menu-wrap {
+      position: relative;
+    }
+
+    .menu-item {
+      padding: 2px 7px;
+      cursor: pointer;
+      user-select: none;
+    }
+
+    .menu-item:hover,
+    .menu-item.open {
+      background: var(--navy);
+      color: #fff;
+    }
+
+    .menu-dropdown {
+      display: none;
+      position: absolute;
+      top: 100%;
+      left: 0;
+      min-width: 190px;
+      z-index: 200;
+      padding: 2px;
+      box-shadow: 2px 2px 0 rgba(0, 0, 0, 0.35);
+    }
+
+    .menu-dropdown.show {
+      display: block;
+    }
+
+    .menu-option {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      padding: 5px 10px;
+      cursor: pointer;
+      font-size: 12px;
+      color: #000;
+      user-select: none;
+    }
+
+    .menu-option:hover {
+      background: var(--navy);
+      color: #fff;
+    }
+
+    .menu-sep {
+      height: 1px;
+      background: var(--shadow);
+      border-bottom: 1px solid var(--light);
+      margin: 2px 4px;
+    }
+
+    /* Cuerpo y pestañas */
+    .win-body {
+      padding: 8px;
+      background: var(--face);
+    }
+
+    .tabs {
+      display: flex;
+      align-items: flex-end;
+      gap: 2px;
+      padding-left: 2px;
+      position: relative;
+      z-index: 2;
+      margin-bottom: -2px;
+    }
+
+    .tab-btn {
+      font-family: var(--font);
+      font-size: 13px;
+      background: var(--face);
+      color: var(--ink);
+      border-top: 2px solid var(--light);
+      border-left: 2px solid var(--light);
+      border-right: 2px solid var(--dark);
+      border-bottom: none;
+      border-radius: 3px 3px 0 0;
+      padding: 5px 12px 4px 12px;
+      cursor: pointer;
+      user-select: none;
+    }
+
+    .tab-btn.active {
+      font-weight: bold;
+      padding: 7px 14px 6px 14px;
+      margin-bottom: 0;
+      position: relative;
+      z-index: 3;
+    }
+
+    .tab-panel {
+      display: none;
+      padding: 12px;
+      position: relative;
+      z-index: 1;
+    }
+
+    .tab-panel.active {
+      display: block;
+    }
+
+    /* Controles de formulario */
+    input[type="text"],
+    input[type="number"],
+    input[type="url"],
+    input[type="file"],
+    select {
+      font-family: var(--font);
+      font-size: 13px;
+      color: var(--ink);
+      background: var(--field);
+      padding: 4px 6px;
+      width: 100%;
+      min-width: 0;
+    }
+
+    input:focus, select:focus {
+      outline: 1px dotted #000;
+      outline-offset: -3px;
+    }
+
+    fieldset {
+      border: 1px solid var(--shadow);
+      box-shadow: 1px 1px 0 var(--light);
+      padding: 12px 10px 10px 10px;
+      margin: 0;
+    }
+
+    legend {
+      background: var(--face);
+      padding: 0 6px;
+      font-weight: bold;
+      font-size: 12px;
+      line-height: 1.2;
+    }
+
+    .ico {
+      width: 14px;
+      height: 14px;
+      vertical-align: -2px;
+      flex-shrink: 0;
+      shape-rendering: crispEdges;
+      display: inline-block;
+    }
+
+    .form-grid {
+      display: grid;
+      gap: 10px;
+    }
+
+    .field {
+      display: grid;
+      gap: 3px;
+      min-width: 0;
+    }
+
+    .field label {
+      font-size: 12px;
+    }
+
+    .row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      align-items: flex-end;
+    }
+
+    .row > .field {
+      flex: 1;
+      min-width: 130px;
+    }
+
+    /* Toolbar de Stock */
+    .stock-toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 10px;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .search-input {
+      flex: 1;
+      min-width: 160px;
+      max-width: 300px;
+    }
+
+    .view-toggle {
+      display: flex;
+      gap: 4px;
+    }
+
+    .filters {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-bottom: 10px;
+      align-items: center;
+    }
+
+    .filter-btn.active {
+      font-weight: bold;
+      border-top: 2px solid var(--dark);
+      border-left: 2px solid var(--dark);
+      border-right: 2px solid var(--light);
+      border-bottom: 2px solid var(--light);
+      box-shadow: inset 1px 1px 0 var(--shadow);
+      background: #dfdfdf;
+    }
+
+    /* Lista / Cuadrícula de Stock */
+    .stock-list {
+      padding: 8px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      max-height: 450px;
+      overflow-y: auto;
+      background: var(--field);
+    }
+
+    .stock-list.grid-view {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(175px, 1fr));
+      gap: 10px;
+    }
+
+    .med-item {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 10px;
+      padding: 8px;
+      background: var(--face);
+    }
+
+    .med-pic {
+      width: 56px;
+      height: 56px;
+      object-fit: cover;
+      background: #fff;
+      flex-shrink: 0;
+      image-rendering: pixelated;
+    }
+
+    .med-pic.photo-smooth {
+      image-rendering: auto;
+    }
+
+    .med-pic.photo-pixel {
+      image-rendering: pixelated;
+      filter: contrast(1.18) saturate(1.15);
+    }
+
+    .med-info {
+      flex: 1;
+      min-width: 120px;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .med-title {
+      font-weight: bold;
+      font-size: 14px;
+      word-break: break-word;
+    }
+
+    .med-meta {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 6px;
+      font-size: 12px;
+    }
+
+    .badge {
+      padding: 1px 6px;
+      font-size: 11px;
+      font-weight: bold;
+      border: 1px solid #000;
+      display: inline-block;
+    }
+
+    .badge-ok {
+      background: #008000;
+      color: #fff;
+    }
+
+    .badge-low {
+      background: #ffdd00;
+      color: #000;
+    }
+
+    .badge-out {
+      background: #c00000;
+      color: #fff;
+    }
+
+    .med-actions {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      flex-wrap: wrap;
+    }
+
+    .stock-list.grid-view .med-item {
+      flex-direction: column;
+      text-align: center;
+      align-items: center;
+      padding: 10px 8px;
+    }
+
+    .stock-list.grid-view .med-pic {
+      width: 68px;
+      height: 68px;
+    }
+
+    .stock-list.grid-view .med-info {
+      width: 100%;
+      min-width: 0;
+      align-items: center;
+    }
+
+    .stock-list.grid-view .med-meta,
+    .stock-list.grid-view .med-actions {
+      justify-content: center;
+    }
+
+    .empty-msg {
+      text-align: center;
+      padding: 28px 12px;
+      color: #444;
+      font-style: italic;
+    }
+
+    /* Vista previa 16x16 */
+    .preview-box {
+      width: 72px;
+      height: 72px;
+      background: #fff;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    #previewCanvas {
+      width: 56px;
+      height: 56px;
+      image-rendering: pixelated;
+    }
+
+    /* Reponer */
+    .reponer-status {
+      font-size: 12px;
+      font-weight: bold;
+      color: var(--ok);
+      min-height: 18px;
+    }
+
+    .reponer-log {
+      font-family: "Courier New", Courier, monospace;
+      font-size: 12px;
+      padding: 8px;
+      min-height: 64px;
+      max-height: 140px;
+      overflow-y: auto;
+      white-space: pre-wrap;
+      background: var(--field);
+    }
+
+    /* Barra de estado */
+    .statusbar {
+      display: flex;
+      gap: 4px;
+      padding: 4px 2px 2px 2px;
+      font-size: 12px;
+    }
+
+    .status-cell {
+      padding: 2px 6px;
+    }
+
+    /* Widget System Monitor */
+    .sysmon-win {
+      width: 220px;
+      flex-shrink: 0;
+      padding: 2px;
+      box-shadow: 3px 3px 0 rgba(0, 0, 0, 0.35);
+    }
+
+    .sysmon-body {
+      padding: 8px;
+      display: grid;
+      gap: 8px;
+    }
+
+    .sysmon-screen {
+      background: #000;
+      padding: 10px 8px;
+      display: grid;
+      gap: 8px;
+      color: #00ff00;
+      font-family: "Courier New", Courier, monospace;
+      font-size: 12px;
+    }
+
+    .sysmon-bars {
+      display: flex;
+      align-items: flex-end;
+      justify-content: space-around;
+      height: 82px;
+      border-bottom: 1px solid #007700;
+      border-left: 1px solid #007700;
+      background-image:
+        linear-gradient(rgba(0, 128, 0, 0.25) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(0, 128, 0, 0.25) 1px, transparent 1px);
+      background-size: 14px 14px;
+      padding: 4px 6px 0;
+    }
+
+    .sysmon-bar-wrap {
+      width: 26%;
+      height: 100%;
+      display: flex;
+      align-items: flex-end;
+    }
+
+    .sysmon-bar {
+      width: 100%;
+      min-height: 2px;
+      transition: height 0.25s ease;
+    }
+
+    .sysmon-bar.ok { background: #00e600; }
+    .sysmon-bar.low { background: #ffdd00; }
+    .sysmon-bar.out { background: #ff3333; }
+
+    .sysmon-labels {
+      display: flex;
+      justify-content: space-around;
+      font-size: 10px;
+      text-align: center;
+      color: #00ff00;
+    }
+
+    .sysmon-stat-row {
+      display: grid;
+      gap: 4px;
+      font-size: 11px;
+    }
+
+    .progress-track {
+      height: 14px;
+      background: #fff;
+      padding: 1px;
+      display: flex;
+    }
+
+    .progress-fill {
+      height: 100%;
+      background: repeating-linear-gradient(
+        90deg,
+        #000080,
+        #000080 6px,
+        #c0c0c0 6px,
+        #c0c0c0 8px
+      );
+      transition: width 0.25s ease;
+    }
+
+    /* Barra de tareas inferior */
+    .taskbar {
+      position: fixed;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      height: 34px;
+      background: var(--face);
+      border-top: 2px solid var(--light);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 2px 4px;
+      z-index: 250;
+      gap: 6px;
+    }
+
+    .taskbar-left {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      min-width: 0;
+    }
+
+    .start-btn {
+      font-weight: bold;
+      padding: 2px 8px;
+      height: 26px;
+      font-size: 13px;
+    }
+
+    .task-btn {
+      height: 26px;
+      font-size: 12px;
+      padding: 2px 10px;
+      font-weight: bold;
+      max-width: 180px;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .tray {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      height: 26px;
+      padding: 0 8px;
+      font-size: 12px;
+      flex-shrink: 0;
+    }
+
+    .tray-btn {
+      background: transparent;
+      border: none;
+      cursor: pointer;
+      font-size: 14px;
+      padding: 0 2px;
+      line-height: 1;
+    }
+
+    /* Menú Inicio */
+    .start-menu {
+      display: none;
+      position: fixed;
+      bottom: 34px;
+      left: 4px;
+      width: 220px;
+      z-index: 300;
+      box-shadow: 3px 3px 0 rgba(0, 0, 0, 0.45);
+      padding: 2px;
+    }
+
+    .start-menu.show {
+      display: flex;
+    }
+
+    .start-sidebar {
+      width: 26px;
+      background: linear-gradient(180deg, #000080, #1084d0);
+      color: #e0e0e0;
+      font-weight: bold;
+      font-size: 13px;
+      writing-mode: vertical-rl;
+      transform: rotate(180deg);
+      display: flex;
+      align-items: center;
+      padding: 10px 2px;
+      letter-spacing: 1px;
+      user-select: none;
+    }
+
+    .start-items {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      padding: 2px 0;
+    }
+
+    /* Modales (Bienvenida / Info) */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.35);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 14px;
+      z-index: 500;
+    }
+
+    .modal-backdrop[hidden] {
+      display: none !important;
+    }
+
+    .modal-box {
+      width: 100%;
+      max-width: 390px;
+      padding: 2px;
+      box-shadow: 4px 4px 0 rgba(0, 0, 0, 0.5);
+    }
+
+    .modal-content {
+      padding: 16px;
+      display: flex;
+      gap: 14px;
+      align-items: flex-start;
+    }
+
+    .modal-text {
+      flex: 1;
+      font-size: 13px;
+      white-space: pre-line;
+    }
+
+    .modal-actions {
+      display: flex;
+      justify-content: flex-end;
+      gap: 8px;
+      padding: 0 16px 14px 16px;
+    }
+
+    /* Pantalla de arranque BIOS / POST + Splash Windows */
+    .boot-screen {
+      position: fixed;
+      inset: 0;
+      z-index: 900;
+      background: #000000;
+      color: #c8c8c8;
+      font-family: "Courier New", Courier, monospace;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      padding: 20px;
+      user-select: none;
+    }
+
+    .boot-screen[hidden] {
+      display: none !important;
+    }
+
+    .bios-box {
+      width: 100%;
+      max-width: 580px;
+      border: 1px solid #333;
+      padding: 22px 24px;
+      background: #000;
+      box-shadow: 0 0 28px rgba(0, 128, 128, 0.14);
+    }
+
+    .bios-header {
+      color: #ffffff;
+      font-weight: bold;
+      font-size: 14px;
+      margin-bottom: 14px;
+      display: flex;
+      justify-content: space-between;
+      border-bottom: 1px dashed #444;
+      padding-bottom: 8px;
+    }
+
+    .bios-lines {
+      font-size: 13px;
+      line-height: 1.65;
+      color: #b8b8b8;
+      margin-bottom: 20px;
+      min-height: 112px;
+      white-space: pre-wrap;
+    }
+
+    .bios-ok {
+      color: #00e600;
+    }
+
+    .bios-actions {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      border-top: 1px dashed #333;
+      padding-top: 16px;
+    }
+
+    .bios-power-btn {
+      font-family: "Courier New", Courier, monospace;
+      font-size: 14px;
+      font-weight: bold;
+      letter-spacing: 1px;
+      color: #000;
+      background: #c0c0c0;
+      border-top: 2px solid #fff;
+      border-left: 2px solid #fff;
+      border-right: 2px solid #555;
+      border-bottom: 2px solid #555;
+      padding: 8px 20px;
+      cursor: pointer;
+    }
+
+    .bios-power-btn:active {
+      border-top: 2px solid #555;
+      border-left: 2px solid #555;
+      border-right: 2px solid #fff;
+      border-bottom: 2px solid #fff;
+    }
+
+    .bios-hint {
+      font-size: 11px;
+      color: #777;
+    }
+
+    /* Splash de carga estilo Windows 95/98 */
+    .splash-box {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 18px;
+      width: 100%;
+      max-width: 380px;
+      text-align: center;
+    }
+
+    .splash-logo {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+    }
+
+    .splash-title {
+      text-align: left;
+      font-family: var(--font);
+    }
+
+    .splash-title-main {
+      color: #fff;
+      font-size: 28px;
+      font-weight: bold;
+      letter-spacing: -0.5px;
+      line-height: 1;
+    }
+
+    .splash-title-sub {
+      color: #00a8a8;
+      font-size: 13px;
+      font-weight: bold;
+      margin-top: 3px;
+      letter-spacing: 1px;
+    }
+
+    .splash-progress-wrap {
+      width: 100%;
+      height: 22px;
+      background: #000;
+      border-top: 2px solid #555;
+      border-left: 2px solid #555;
+      border-right: 2px solid #fff;
+      border-bottom: 2px solid #fff;
+      padding: 2px;
+      overflow: hidden;
+    }
+
+    .splash-progress-bar {
+      height: 100%;
+      width: 0%;
+      background: repeating-linear-gradient(
+        90deg,
+        #000080,
+        #000080 12px,
+        #000000 12px,
+        #000000 15px
+      );
+      transition: width 0.2s linear;
+    }
+
+    .splash-status {
+      font-family: var(--font);
+      font-size: 12px;
+      color: #c0c0c0;
+    }
+
+    /* Adaptación móvil / tablet */
+    @media (max-width: 980px) {
+      .desktop {
+        flex-direction: column;
+        align-items: stretch;
+      }
+
+      .desktop-icons {
+        flex-direction: row;
+        flex-wrap: wrap;
+        width: 100%;
+        justify-content: center;
+        gap: 10px;
+        padding-top: 0;
+      }
+
+      .desktop-icon {
+        width: 74px;
+      }
+
+      .win-window {
+        max-width: 100%;
+      }
+
+      .sysmon-win {
+        width: 100%;
+      }
+    }
+
+    @media (max-width: 520px) {
+      body {
+        padding: 8px 8px 46px 8px;
+      }
+      .tab-btn {
+        font-size: 12px;
+        padding: 5px 8px 4px 8px;
+      }
+      .tab-btn.active {
+        padding: 6px 10px 5px 10px;
+      }
+      .task-btn {
+        display: none;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <main class="desktop">
+    <!-- Íconos del escritorio -->
+    <nav class="desktop-icons" aria-label="Accesos directos del escritorio">
+      <div class="desktop-icon" onclick="focusMain()">
+        <svg width="32" height="32" viewBox="0 0 16 16" shape-rendering="crispEdges">
+          <rect x="2" y="4" width="12" height="10" fill="#fff" stroke="#000" stroke-width="1"/>
+          <rect x="5" y="2" width="6" height="2" fill="#c0c0c0" stroke="#000" stroke-width="0.8"/>
+          <rect x="7" y="6" width="2" height="6" fill="#e00000"/>
+          <rect x="5" y="8" width="6" height="2" fill="#e00000"/>
+        </svg>
+        <span>Botiquín.exe</span>
+      </div>
+
+      <div class="desktop-icon" onclick="openAlerts()">
+        <svg width="32" height="32" viewBox="0 0 16 16" shape-rendering="crispEdges">
+          <polygon points="8,2 15,14 1,14" fill="#ffdd00" stroke="#000" stroke-width="1"/>
+          <rect x="7" y="6" width="2" height="4" fill="#000"/>
+          <rect x="7" y="11" width="2" height="2" fill="#000"/>
+        </svg>
+        <span>Alertas</span>
+      </div>
+
+      <div class="desktop-icon" onclick="openGuide()">
+        <svg width="32" height="32" viewBox="0 0 16 16" shape-rendering="crispEdges">
+          <rect x="3" y="2" width="10" height="12" fill="#ffffcc" stroke="#000" stroke-width="1"/>
+          <rect x="5" y="5" width="6" height="1" fill="#000080"/>
+          <rect x="5" y="7" width="6" height="1" fill="#555"/>
+          <rect x="5" y="9" width="4" height="1" fill="#555"/>
+        </svg>
+        <span>Guía</span>
+      </div>
+    </nav>
+
+    <!-- Ventana Principal: Botiquín.exe -->
+    <section class="win-window win-raised" id="mainWindow">
+      <div class="titlebar">
+        <div class="titlebar-left">
+          <svg width="16" height="16" viewBox="0 0 16 16" shape-rendering="crispEdges">
+            <rect x="2" y="4" width="12" height="10" fill="#fff" stroke="#000" stroke-width="1"/>
+            <rect x="7" y="6" width="2" height="6" fill="#e00000"/>
+            <rect x="5" y="8" width="6" height="2" fill="#e00000"/>
+          </svg>
+          <span>Botiquín.exe — Control de Stock Familiar</span>
+        </div>
+        <div class="title-controls">
+          <button type="button" class="ctrl-btn" title="Minimizar" onclick="openInfo('Botiquín.exe permanece visible en el escritorio.')">_</button>
+          <button type="button" class="ctrl-btn" title="Maximizar" onclick="openInfo('La ventana ya está ajustada al tamaño de tu pantalla.')">□</button>
+          <button type="button" class="ctrl-btn" title="Cerrar" onclick="openInfo('Tu inventario se guarda automáticamente en este dispositivo.')">×</button>
+        </div>
+      </div>
+
+      <!-- Barra de menús -->
+      <div class="menubar" id="menubar">
+        <div class="menu-wrap">
+          <div class="menu-item" onclick="toggleMenu('menu-archivo', this, event)"><u>A</u>rchivo</div>
+          <div class="menu-dropdown win-raised" id="menu-archivo">
+            <div class="menu-option" onclick="exportJSON()">
+              <svg class="ico" viewBox="0 0 16 16"><rect x="2" y="2" width="12" height="12" fill="#000080" stroke="#000" stroke-width="1"/><rect x="4" y="2" width="8" height="4" fill="#c0c0c0"/><rect x="5" y="9" width="6" height="5" fill="#fff"/></svg>
+              Exportar copia JSON
+            </div>
+            <div class="menu-sep"></div>
+            <div class="menu-option" onclick="shutdownPC()">
+              <svg class="ico" viewBox="0 0 16 16"><rect x="3" y="3" width="10" height="8" fill="#808080" stroke="#000" stroke-width="1"/><rect x="4" y="4" width="8" height="6" fill="#008080"/><rect x="6" y="11" width="4" height="2" fill="#c0c0c0" stroke="#000" stroke-width="0.8"/></svg>
+              Apagar sistema
+            </div>
+          </div>
+        </div>
+
+        <div class="menu-wrap">
+          <div class="menu-item" onclick="toggleMenu('menu-ver', this, event)"><u>V</u>er</div>
+          <div class="menu-dropdown win-raised" id="menu-ver">
+            <div class="menu-option" onclick="setViewMode('list')">☰ Vista Lista</div>
+            <div class="menu-option" onclick="setViewMode('grid')">⊞ Vista Cuadrícula</div>
+            <div class="menu-sep"></div>
+            <div class="menu-option" onclick="switchTab('stock')">
+              <svg class="ico" viewBox="0 0 16 16"><rect x="3" y="2" width="10" height="12" fill="#fff" stroke="#000" stroke-width="1"/><rect x="6" y="1" width="4" height="2" fill="#808080"/><rect x="5" y="5" width="6" height="1" fill="#000"/><rect x="5" y="8" width="6" height="1" fill="#000"/><rect x="5" y="11" width="4" height="1" fill="#000"/></svg>
+              Mi stock
+            </div>
+            <div class="menu-option" onclick="switchTab('agregar')">
+              <svg class="ico" viewBox="0 0 16 16"><rect x="7" y="2" width="2" height="12" fill="#008000"/><rect x="2" y="7" width="12" height="2" fill="#008000"/></svg>
+              Agregar nueva
+            </div>
+            <div class="menu-option" onclick="switchTab('reponer')">
+              <svg class="ico" viewBox="0 0 16 16"><rect x="2" y="4" width="12" height="10" fill="#d4a050" stroke="#000" stroke-width="1"/><rect x="2" y="4" width="12" height="3" fill="#e8be78" stroke="#000" stroke-width="0.8"/><rect x="7" y="4" width="2" height="10" fill="#805010"/></svg>
+              Reponer
+            </div>
+          </div>
+        </div>
+
+        <div class="menu-wrap">
+          <div class="menu-item" onclick="toggleMenu('menu-ayuda', this, event)">A<u>y</u>uda</div>
+          <div class="menu-dropdown win-raised" id="menu-ayuda">
+            <div class="menu-option" onclick="openGuide()">
+              <svg class="ico" viewBox="0 0 16 16"><rect x="2" y="2" width="12" height="12" fill="#ffffcc" stroke="#000" stroke-width="1"/><rect x="4" y="5" width="8" height="1" fill="#000080"/><rect x="4" y="8" width="8" height="1" fill="#555"/><rect x="4" y="11" width="5" height="1" fill="#555"/></svg>
+              Guía de uso
+            </div>
+            <div class="menu-option" onclick="playSound('startup')">
+              <svg class="ico" viewBox="0 0 16 16"><polygon points="2,6 6,6 10,2 10,14 6,10 2,10" fill="#c0c0c0" stroke="#000" stroke-width="0.8"/><rect x="12" y="6" width="1" height="4" fill="#000"/><rect x="14" y="4" width="1" height="8" fill="#000"/></svg>
+              Probar Startup
+            </div>
+            <div class="menu-option" onclick="playSound('tada')">
+              <svg class="ico" viewBox="0 0 16 16"><rect x="3" y="8" width="4" height="2" fill="#ffd830" stroke="#000" stroke-width="0.7"/><polygon points="7,6 13,3 13,13 7,10" fill="#ffd830" stroke="#000" stroke-width="0.8"/></svg>
+              Probar Tada
+            </div>
+            <div class="menu-sep"></div>
+            <div class="menu-option" onclick="openInfo('Botiquín.exe v3.1\n\nInventario familiar de medicinas.\nDatos guardados en localStorage.')">
+              <svg class="ico" viewBox="0 0 16 16"><circle cx="8" cy="8" r="6" fill="#000080"/><rect x="7" y="4" width="2" height="2" fill="#fff"/><rect x="7" y="7" width="2" height="5" fill="#fff"/></svg>
+              Acerca de Botiquín.exe
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Cuerpo con pestañas -->
+      <div class="win-body">
+        <div class="tabs" role="tablist">
+          <button type="button" class="tab-btn active" data-tab="stock" onclick="switchTab('stock')">
+            <svg class="ico" viewBox="0 0 16 16"><rect x="3" y="2" width="10" height="12" fill="#fff" stroke="#000" stroke-width="1"/><rect x="6" y="1" width="4" height="2" fill="#808080"/><rect x="5" y="5" width="6" height="1" fill="#000"/><rect x="5" y="8" width="6" height="1" fill="#000"/><rect x="5" y="11" width="4" height="1" fill="#000"/></svg>
+            Mi stock
+          </button>
+          <button type="button" class="tab-btn" data-tab="agregar" onclick="switchTab('agregar')">
+            <svg class="ico" viewBox="0 0 16 16"><rect x="7" y="2" width="2" height="12" fill="#008000"/><rect x="2" y="7" width="12" height="2" fill="#008000"/></svg>
+            Agregar nueva
+          </button>
+          <button type="button" class="tab-btn" data-tab="reponer" onclick="switchTab('reponer')">
+            <svg class="ico" viewBox="0 0 16 16"><rect x="2" y="4" width="12" height="10" fill="#d4a050" stroke="#000" stroke-width="1"/><rect x="2" y="4" width="12" height="3" fill="#e8be78" stroke="#000" stroke-width="0.8"/><rect x="7" y="4" width="2" height="10" fill="#805010"/></svg>
+            Reponer
+          </button>
+        </div>
+
+        <!-- PESTAÑA 1: MI STOCK -->
+        <div class="tab-panel win-raised active" id="panel-stock">
+          <div class="stock-toolbar">
+            <input
+              type="text"
+              id="searchInput"
+              class="win-sunken search-input"
+              placeholder="Buscar medicina por nombre..."
+              oninput="renderList()"
+            />
+            <div class="view-toggle">
+              <button type="button" class="btn btn-sm" id="btnViewList" onclick="setViewMode('list')">☰ Lista</button>
+              <button type="button" class="btn btn-sm" id="btnViewGrid" onclick="setViewMode('grid')">⊞ Cuadrícula</button>
+            </div>
+          </div>
+
+          <div class="filters">
+            <button type="button" class="btn btn-sm filter-btn active" data-filter="all" onclick="setFilter('all')">
+              Todas (<span id="cnt-all">0</span>)
+            </button>
+            <button type="button" class="btn btn-sm filter-btn" data-filter="ok" onclick="setFilter('ok')">
+              OK (<span id="cnt-ok">0</span>)
+            </button>
+            <button type="button" class="btn btn-sm filter-btn" data-filter="low" onclick="setFilter('low')">
+              Por agotarse (<span id="cnt-low">0</span>)
+            </button>
+            <button type="button" class="btn btn-sm filter-btn" data-filter="out" onclick="setFilter('out')">
+              Agotadas (<span id="cnt-out">0</span>)
+            </button>
+          </div>
+
+          <div class="win-sunken">
+            <div class="stock-list" id="stockList"></div>
+          </div>
+        </div>
+
+        <!-- PESTAÑA 2: AGREGAR NUEVA -->
+        <div class="tab-panel win-raised" id="panel-agregar">
+          <form id="addForm" class="form-grid">
+            <fieldset>
+              <legend>Datos de la medicina</legend>
+              <div class="form-grid">
+                <div class="field">
+                  <label for="medName">Nombre *</label>
+                  <input id="medName" class="win-sunken" type="text" required placeholder="Ej: Cetirizina, Paracetamol..." />
+                </div>
+
+                <div class="row">
+                  <div class="field">
+                    <label for="medDose">Dosis o contenido (opcional)</label>
+                    <input id="medDose" class="win-sunken" type="number" min="0" step="any" placeholder="Ej: 500" />
+                  </div>
+                  <div class="field" style="max-width: 140px;">
+                    <label for="medUnit">Unidad</label>
+                    <select id="medUnit" class="win-sunken">
+                      <option value="mg">mg</option>
+                      <option value="g">g</option>
+                      <option value="L">L</option>
+                      <option value="ml">ml</option>
+                    </select>
+                  </div>
+                  <div class="field" style="max-width: 170px;">
+                    <label for="medQty" id="qtyLabel">Cantidad de pastillas *</label>
+                    <input id="medQty" class="win-sunken" type="number" min="0" step="1" value="10" required />
+                  </div>
+                </div>
+              </div>
+            </fieldset>
+
+            <fieldset>
+              <legend>Ícono pixel art 16×16 o foto propia</legend>
+              <div class="row" style="align-items: center;">
+                <div class="preview-box win-sunken" title="Vista previa del ícono">
+                  <canvas id="previewCanvas" width="16" height="16"></canvas>
+                </div>
+
+                <div class="field">
+                  <label for="shapeSelect">Forma</label>
+                  <select id="shapeSelect" class="win-sunken">
+                    <option value="o">Alargada</option>
+                    <option value="r">Redonda</option>
+                    <option value="c">Cápsula (2 colores)</option>
+                    <option value="j">Jarabe</option>
+                  </select>
+                </div>
+
+                <div class="field">
+                  <label for="color1Select">Color</label>
+                  <select id="color1Select" class="win-sunken"></select>
+                </div>
+
+                <div class="field" id="color2Wrap" hidden>
+                  <label for="color2Select">Segundo color</label>
+                  <select id="color2Select" class="win-sunken"></select>
+                </div>
+              </div>
+
+              <div class="row" style="margin-top: 10px;">
+                <div class="field">
+                  <label for="photoInput">Subir foto propia (opcional)</label>
+                  <input id="photoInput" class="win-sunken" type="file" accept="image/*" />
+                </div>
+                <button type="button" class="btn btn-sm" id="clearPhotoBtn" style="height: 28px;">Quitar foto</button>
+              </div>
+
+              <div class="row" style="margin-top: 8px; align-items: center;">
+                <div class="field">
+                  <label for="photoUrl">O pegar URL de imagen (opcional)</label>
+                  <input id="photoUrl" class="win-sunken" type="url" placeholder="https://ejemplo.com/caja.jpg" />
+                </div>
+                <label style="display:flex; align-items:center; gap:6px; font-size:12px; margin-top:16px; cursor:pointer;">
+                  <input type="checkbox" id="pixelFilterChk" style="width:auto;" />
+                  Aplicar filtro retro pixelado
+                </label>
+              </div>
+              <div id="photoStatus" style="font-size: 11px; color: var(--ok); margin-top: 6px; min-height: 15px;"></div>
+            </fieldset>
+
+            <div style="display: flex; justify-content: flex-end; gap: 8px;">
+              <button type="submit" class="btn btn-primary">+ Agregar al botiquín</button>
+            </div>
+          </form>
+        </div>
+
+        <!-- PESTAÑA 3: REPONER -->
+        <div class="tab-panel win-raised" id="panel-reponer">
+          <form id="restockForm" class="form-grid">
+            <fieldset>
+              <legend>Sumar unidades recibidas</legend>
+              <div class="form-grid">
+                <div class="field">
+                  <label for="restockSelect">Selecciona la medicina existente</label>
+                  <select id="restockSelect" class="win-sunken" required></select>
+                </div>
+
+                <div class="row">
+                  <div class="field" style="max-width: 220px;">
+                    <label for="restockQty">Cuánto llegó *</label>
+                    <input id="restockQty" class="win-sunken" type="number" min="1" step="1" placeholder="Ej: 12" required />
+                  </div>
+                  <button type="submit" class="btn btn-primary" style="height: 29px;">Reponer</button>
+                </div>
+
+                <div id="restockStatus" class="reponer-status" role="status"></div>
+              </div>
+            </fieldset>
+
+            <div class="field">
+              <label>Historial reciente de reposiciones (esta sesión)</label>
+              <div class="win-sunken reponer-log" id="restockLog">Sin reposiciones registradas en esta sesión.</div>
+            </div>
+          </form>
+        </div>
+      </div>
+
+      <!-- Barra de estado inferior de la ventana -->
+      <div class="statusbar">
+        <div class="status-cell win-panel" style="flex: 1;" id="statusBarText">Listo.</div>
+        <div class="status-cell win-panel" id="syncStatus" style="color: var(--ok); font-weight: bold;">Conectando...</div>
+      </div>
+    </section>
+
+    <!-- Widget lateral: System Monitor -->
+    <aside class="sysmon-win win-raised" aria-label="System Monitor">
+      <div class="titlebar">
+        <span>System Monitor</span>
+        <span style="font-size: 10px;">▮▮</span>
+      </div>
+      <div class="sysmon-body">
+        <div class="sysmon-screen win-sunken">
+          <div style="display:flex; justify-content:space-between; font-weight:bold;">
+            <span>DISPONIB.</span>
+            <span id="sysmonPct">0%</span>
+          </div>
+          <div class="sysmon-bars">
+            <div class="sysmon-bar-wrap">
+              <div class="sysmon-bar ok" id="barOk" style="height: 0%"></div>
+            </div>
+            <div class="sysmon-bar-wrap">
+              <div class="sysmon-bar low" id="barLow" style="height: 0%"></div>
+            </div>
+            <div class="sysmon-bar-wrap">
+              <div class="sysmon-bar out" id="barOut" style="height: 0%"></div>
+            </div>
+          </div>
+          <div class="sysmon-labels">
+            <span>OK<br /><b id="smOk">0</b></span>
+            <span>POCO<br /><b id="smLow">0</b></span>
+            <span>AGOT<br /><b id="smOut">0</b></span>
+          </div>
+        </div>
+
+        <div class="sysmon-stat-row">
+          <div style="display:flex; justify-content:space-between;">
+            <span>Salud del stock</span>
+            <b id="smHealthLabel">0%</b>
+          </div>
+          <div class="progress-track win-sunken">
+            <div class="progress-fill" id="smProgressFill" style="width: 0%;"></div>
+          </div>
+        </div>
+
+        <div style="font-size: 11px; color: #333; text-align: center;">
+          Total de unidades: <b id="smTotalUnits">0</b>
+        </div>
+      </div>
+    </aside>
+  </main>
+
+  <!-- Menú Inicio desplegable -->
+  <div class="start-menu win-raised" id="startMenu">
+    <div class="start-sidebar">Botiquín 95</div>
+    <div class="start-items">
+      <div class="menu-option" onclick="switchTab('stock'); closeAllMenus();">
+        <svg class="ico" viewBox="0 0 16 16"><rect x="3" y="2" width="10" height="12" fill="#fff" stroke="#000" stroke-width="1"/><rect x="6" y="1" width="4" height="2" fill="#808080"/><rect x="5" y="5" width="6" height="1" fill="#000"/><rect x="5" y="8" width="6" height="1" fill="#000"/></svg>
+        Mi stock
+      </div>
+      <div class="menu-option" onclick="switchTab('agregar'); closeAllMenus();">
+        <svg class="ico" viewBox="0 0 16 16"><rect x="7" y="2" width="2" height="12" fill="#008000"/><rect x="2" y="7" width="12" height="2" fill="#008000"/></svg>
+        Agregar nueva
+      </div>
+      <div class="menu-option" onclick="switchTab('reponer'); closeAllMenus();">
+        <svg class="ico" viewBox="0 0 16 16"><rect x="2" y="4" width="12" height="10" fill="#d4a050" stroke="#000" stroke-width="1"/><rect x="2" y="4" width="12" height="3" fill="#e8be78" stroke="#000" stroke-width="0.8"/></svg>
+        Reponer
+      </div>
+      <div class="menu-sep"></div>
+      <div class="menu-option" onclick="openAlerts(); closeAllMenus();">
+        <svg class="ico" viewBox="0 0 16 16"><polygon points="8,2 15,14 1,14" fill="#ffdd00" stroke="#000" stroke-width="0.9"/><rect x="7" y="6" width="2" height="4" fill="#000"/><rect x="7" y="11" width="2" height="2" fill="#000"/></svg>
+        Ver alertas
+      </div>
+      <div class="menu-option" onclick="openGuide(); closeAllMenus();">
+        <svg class="ico" viewBox="0 0 16 16"><rect x="2" y="2" width="12" height="12" fill="#ffffcc" stroke="#000" stroke-width="1"/><rect x="4" y="5" width="8" height="1" fill="#000080"/><rect x="4" y="8" width="8" height="1" fill="#555"/></svg>
+        Guía rápida
+      </div>
+      <div class="menu-option" onclick="toggleSound(); closeAllMenus();" id="startSoundOption">Silenciar sonido</div>
+      <div class="menu-sep"></div>
+      <div class="menu-option" onclick="shutdownPC(); closeAllMenus();">
+        <svg class="ico" viewBox="0 0 16 16"><rect x="3" y="3" width="10" height="8" fill="#808080" stroke="#000" stroke-width="1"/><rect x="4" y="4" width="8" height="6" fill="#008080"/></svg>
+        Apagar
+      </div>
+    </div>
+  </div>
+
+  <!-- Barra de tareas inferior fija -->
+  <footer class="taskbar">
+    <div class="taskbar-left">
+      <button type="button" class="btn start-btn" id="startBtn" onclick="toggleStartMenu(event)">
+        <svg width="16" height="16" viewBox="0 0 16 16" shape-rendering="crispEdges">
+          <rect x="1" y="2" width="6" height="5" fill="#e03030"/>
+          <rect x="9" y="2" width="6" height="5" fill="#40b060"/>
+          <rect x="1" y="9" width="6" height="5" fill="#4090e8"/>
+          <rect x="9" y="9" width="6" height="5" fill="#ffd830"/>
+        </svg>
+        <span>Inicio</span>
+      </button>
+      <button type="button" class="btn task-btn pressed" onclick="focusMain()">Botiquín.exe</button>
+    </div>
+    <div class="tray win-sunken">
+      <button type="button" class="tray-btn" id="soundToggleBtn" title="Activar o silenciar sonido" onclick="toggleSound()">
+        <svg class="ico" viewBox="0 0 16 16"><polygon points="2,6 6,6 10,2 10,14 6,10 2,10" fill="#c0c0c0" stroke="#000" stroke-width="0.9"/><rect x="12" y="6" width="1" height="4" fill="#000"/><rect x="14" y="4" width="1" height="8" fill="#000"/></svg>
+      </button>
+      <span id="clock">00:00</span>
+    </div>
+  </footer>
+
+  <!-- Pantalla de encendido BIOS / POST + Splash -->
+  <div class="boot-screen" id="bootScreen">
+    <!-- Fase 1: BIOS / POST -->
+    <div class="bios-box" id="biosPhase">
+      <div class="bios-header">
+        <span>BOTIQUÍN BIOS v1.0</span>
+        <span>READY</span>
+      </div>
+      <div class="bios-lines" id="biosLines">CPU : MED-486DX 66MHz
+RAM : 16384 KB <span class="bios-ok">OK</span>
+HDD : LOCALSTORAGE/STOCK <span class="bios-ok">OK</span>
+SND : WEB-AUDIO SYNTH <span class="bios-ok">OK</span>
+
+Sistema en espera...</div>
+      <div class="bios-actions">
+        <button type="button" class="bios-power-btn" id="powerBtn" onclick="startBootSequence()">⏻ ENCENDER PC</button>
+        <span class="bios-hint">Clic para iniciar audio y sistema</span>
+      </div>
+    </div>
+
+    <!-- Fase 2: Splash de carga -->
+    <div class="splash-box" id="splashPhase" hidden>
+      <div class="splash-logo">
+        <svg width="52" height="52" viewBox="0 0 16 16" shape-rendering="crispEdges">
+          <rect x="1" y="4" width="14" height="10" fill="#fff" stroke="#808080" stroke-width="0.8"/>
+          <rect x="5" y="1" width="6" height="3" fill="#c0c0c0" stroke="#808080" stroke-width="0.7"/>
+          <rect x="7" y="6" width="2" height="6" fill="#e00000"/>
+          <rect x="5" y="8" width="6" height="2" fill="#e00000"/>
+        </svg>
+        <div class="splash-title">
+          <div class="splash-title-main">Botiquín.exe</div>
+          <div class="splash-title-sub">SISTEMA FAMILIAR</div>
+        </div>
+      </div>
+      <div class="splash-progress-wrap">
+        <div class="splash-progress-bar" id="splashBar"></div>
+      </div>
+      <div class="splash-status" id="splashStatus">Iniciando sistema...</div>
+    </div>
+  </div>
+
+  <!-- Modal informativo genérico (sin alert ni confirm) -->
+  <div class="modal-backdrop" id="infoModal" hidden>
+    <div class="modal-box win-raised">
+      <div class="titlebar">
+        <span>Botiquín.exe</span>
+        <button type="button" class="ctrl-btn" onclick="closeInfo()">×</button>
+      </div>
+      <div class="modal-content">
+        <svg width="32" height="32" viewBox="0 0 16 16" shape-rendering="crispEdges" style="flex-shrink:0;">
+          <circle cx="8" cy="8" r="7" fill="#000080" stroke="#000" stroke-width="1"/>
+          <rect x="7" y="4" width="2" height="2" fill="#fff"/>
+          <rect x="7" y="7" width="2" height="5" fill="#fff"/>
+        </svg>
+        <div class="modal-text" id="infoModalText"></div>
+      </div>
+      <div class="modal-actions">
+        <button type="button" class="btn btn-primary" onclick="closeInfo()">Aceptar</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Firebase SDK (compat para un solo archivo HTML) -->
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+
+  <script>
+    const firebaseConfig = {
+      apiKey: "AIzaSyA1rhVjtmstF-kItnVDOOqQBNyPIhHHUuw",
+      authDomain: "botiquin-familia-9137c.firebaseapp.com",
+      projectId: "botiquin-familia-9137c",
+      storageBucket: "botiquin-familia-9137c.firebasestorage.app",
+      messagingSenderId: "96026704642",
+      appId: "1:96026704642:web:0c26816fb655607f90e01b"
+    };
+
+    let db = null;
+    let cloudDocRef = null;
+    try {
+      if (window.firebase) {
+        firebase.initializeApp(firebaseConfig);
+        db = firebase.firestore();
+        cloudDocRef = db.collection('botiquin').doc('familia');
+      }
+    } catch (e) {
+      console.warn('No se pudo inicializar Firebase:', e);
+    }
+
+    const STORAGE_KEY = 'stock';
+    const COLORS = [
+      { value: '#f4f4ee', label: 'Blanca' },
+      { value: '#e8dcc0', label: 'Crema' },
+      { value: '#ffd830', label: 'Amarilla' },
+      { value: '#ff8fb0', label: 'Rosada' },
+      { value: '#e03030', label: 'Roja' },
+      { value: '#4090e8', label: 'Celeste' },
+      { value: '#40b060', label: 'Verde' },
+      { value: '#e88020', label: 'Naranja' },
+      { value: '#9060c8', label: 'Morada' },
+      { value: '#8b5a2b', label: 'Marrón' },
+      { value: '#9a9a9a', label: 'Gris' }
+    ];
+
+    let items = [];
+    let currentFilter = 'all';
+    let viewMode = 'list';
+    let uploadedPhotoData = '';
+    let soundEnabled = true;
+    let audioCtx = null;
+    let restockHistory = [];
+
+    const $ = (id) => document.getElementById(id);
+
+    // =========================================================================
+    // Esquema de sonidos clásicos de Windows (Web Audio API)
+    // =========================================================================
+    function ensureAudio() {
+      if (!audioCtx) {
+        const Ctx = window.AudioContext || window.webkitAudioContext;
+        if (Ctx) audioCtx = new Ctx();
+      }
+      if (audioCtx && audioCtx.state === 'suspended') {
+        audioCtx.resume().catch(() => {});
+      }
+    }
+
+    function playTone(freq, startOffset, duration, type = 'triangle', volume = 0.05) {
+      if (!audioCtx) return;
+      const now = audioCtx.currentTime;
+      const osc = audioCtx.createOscillator();
+      const gain = audioCtx.createGain();
+      osc.type = type;
+      osc.frequency.setValueAtTime(freq, now + startOffset);
+      gain.gain.setValueAtTime(0.0001, now + startOffset);
+      gain.gain.linearRampToValueAtTime(volume, now + startOffset + 0.015);
+      gain.gain.exponentialRampToValueAtTime(0.0001, now + startOffset + duration);
+      osc.connect(gain).connect(audioCtx.destination);
+      osc.start(now + startOffset);
+      osc.stop(now + startOffset + duration + 0.04);
+    }
+
+    function playSound(name) {
+      if (!soundEnabled) return;
+      try {
+        ensureAudio();
+        if (!audioCtx) return;
+
+        switch (name) {
+          case 'startup':
+            // Acorde cálido ascendente estilo Windows Startup / Log on
+            playTone(261.63, 0.00, 0.85, 'sine', 0.06);
+            playTone(329.63, 0.14, 0.80, 'triangle', 0.045);
+            playTone(392.00, 0.28, 0.80, 'sine', 0.05);
+            playTone(523.25, 0.42, 0.95, 'triangle', 0.055);
+            playTone(659.25, 0.56, 1.05, 'sine', 0.04);
+            break;
+
+          case 'click':
+            // Clic corto y sutil de menú / pestaña
+            playTone(950, 0.00, 0.04, 'square', 0.018);
+            break;
+
+          case 'notify':
+            // Campanilla suave (Ding) al agregar / guardar
+            playTone(880.00, 0.00, 0.22, 'sine', 0.055);
+            playTone(1318.51, 0.07, 0.35, 'sine', 0.04);
+            break;
+
+          case 'tada':
+            // Fanfarria corta (Tada) al reponer stock
+            playTone(523.25, 0.00, 0.12, 'triangle', 0.05);
+            playTone(659.25, 0.10, 0.12, 'triangle', 0.05);
+            playTone(783.99, 0.20, 0.14, 'triangle', 0.055);
+            playTone(1046.50, 0.32, 0.55, 'triangle', 0.06);
+            playTone(523.25, 0.32, 0.55, 'sine', 0.035);
+            break;
+
+          case 'error':
+            // Tono grave/doble (Exclamation / Critical Stop)
+            playTone(220.00, 0.00, 0.14, 'sawtooth', 0.04);
+            playTone(174.61, 0.12, 0.24, 'sawtooth', 0.045);
+            break;
+
+          case 'recycle':
+            // Sonido corto descendente al eliminar
+            playTone(480, 0.00, 0.06, 'triangle', 0.04);
+            playTone(320, 0.05, 0.09, 'triangle', 0.04);
+            playTone(190, 0.11, 0.12, 'sine', 0.035);
+            break;
+
+          case 'shutdown':
+            // Acorde descendente clásico al apagar
+            playTone(659.25, 0.00, 0.30, 'sine', 0.05);
+            playTone(523.25, 0.16, 0.32, 'triangle', 0.045);
+            playTone(392.00, 0.34, 0.40, 'sine', 0.05);
+            playTone(261.63, 0.52, 0.75, 'triangle', 0.055);
+            break;
+        }
+      } catch (e) {}
+    }
+
+    const SVG_SOUND_ON = '<svg class="ico" viewBox="0 0 16 16"><polygon points="2,6 6,6 10,2 10,14 6,10 2,10" fill="#c0c0c0" stroke="#000" stroke-width="0.9"/><rect x="12" y="6" width="1" height="4" fill="#000"/><rect x="14" y="4" width="1" height="8" fill="#000"/></svg>';
+    const SVG_SOUND_OFF = '<svg class="ico" viewBox="0 0 16 16"><polygon points="2,6 6,6 10,2 10,14 6,10 2,10" fill="#c0c0c0" stroke="#000" stroke-width="0.9"/><line x1="11" y1="5" x2="15" y2="11" stroke="#c00000" stroke-width="1.5"/><line x1="15" y1="5" x2="11" y2="11" stroke="#c00000" stroke-width="1.5"/></svg>';
+
+    function toggleSound() {
+      soundEnabled = !soundEnabled;
+      $('soundToggleBtn').innerHTML = soundEnabled ? SVG_SOUND_ON : SVG_SOUND_OFF;
+      $('startSoundOption').textContent = soundEnabled ? 'Silenciar sonido' : 'Activar sonido';
+      if (soundEnabled) playSound('click');
+    }
+
+    // =========================================================================
+    // Secuencia de encendido (BIOS -> Splash -> Escritorio) y Apagado
+    // =========================================================================
+    let isBooting = false;
+
+    function startBootSequence() {
+      if (isBooting) return;
+      isBooting = true;
+      ensureAudio();
+
+      $('biosPhase').hidden = true;
+      $('splashPhase').hidden = false;
+      $('splashBar').style.width = '10%';
+      $('splashStatus').textContent = 'Cargando Botiquín.exe...';
+
+      playSound('startup');
+
+      const steps = [
+        { pct: 32, msg: 'Cargando base de datos local...', delay: 320 },
+        { pct: 64, msg: 'Verificando stock y alertas...', delay: 700 },
+        { pct: 90, msg: 'Iniciando escritorio...', delay: 1120 },
+        { pct: 100, msg: 'Listo.', delay: 1480 }
+      ];
+
+      steps.forEach((step) => {
+        setTimeout(() => {
+          $('splashBar').style.width = `${step.pct}%`;
+          $('splashStatus').textContent = step.msg;
+        }, step.delay);
+      });
+
+      setTimeout(() => {
+        $('bootScreen').hidden = true;
+        isBooting = false;
+      }, 1780);
+    }
+
+    function shutdownPC() {
+      closeAllMenus();
+      playSound('shutdown');
+      setTimeout(() => {
+        $('biosPhase').hidden = false;
+        $('splashPhase').hidden = true;
+        $('splashBar').style.width = '0%';
+        $('bootScreen').hidden = false;
+      }, 450);
+    }
+
+    function beep(...freqs) {
+      if (!soundEnabled) return;
+      try {
+        ensureAudio();
+        if (!audioCtx) return;
+        const now = audioCtx.currentTime;
+        freqs.forEach((f, idx) => {
+          const osc = audioCtx.createOscillator();
+          const gain = audioCtx.createGain();
+          const t = now + idx * 0.09;
+          osc.type = 'square';
+          osc.frequency.setValueAtTime(f, t);
+          gain.gain.setValueAtTime(0.035, t);
+          gain.gain.exponentialRampToValueAtTime(0.001, t + 0.14);
+          osc.connect(gain).connect(audioCtx.destination);
+          osc.start(t);
+          osc.stop(t + 0.16);
+        });
+      } catch (e) {}
+    }
+
+    function toggleSound() {
+      soundEnabled = !soundEnabled;
+      $('soundToggleBtn').textContent = soundEnabled ? '🔊' : '🔇';
+      $('startSoundOption').textContent = soundEnabled ? '🔊 Silenciar sonido' : '🔇 Activar sonido';
+      if (soundEnabled) beep(784);
+    }
+
+    // =========================================================================
+    // Generador de íconos pixel art 16×16
+    // =========================================================================
+    function drawSpriteOnCanvas(canvas, shape, color1, color2) {
+      const ctx = canvas.getContext('2d');
+      ctx.clearRect(0, 0, 16, 16);
+
+      if (shape === 'j') {
+        const box = (c, x, y, w, h) => {
+          ctx.fillStyle = c;
+          ctx.fillRect(x, y, w, h);
+        };
+        box('#000', 5, 1, 6, 3);
+        box('#ddd', 6, 2, 4, 1);
+        box('#000', 6, 4, 4, 1);
+        box('#000', 3, 5, 10, 11);
+        box(color1, 4, 6, 8, 9);
+        box('#fff', 4, 8, 8, 4);
+        box('#000', 6, 9, 4, 1);
+        return;
+      }
+
+      const inside = (i, j) => {
+        const a = i + 0.5 - 8;
+        const b = j + 0.5 - 8;
+        if (shape === 'r') return a * a + b * b <= 36;
+        const h = shape === 'c' ? 3 : 3.6;
+        const d = Math.max(Math.abs(a) - (7 - h), 0);
+        return d * d + b * b <= h * h;
+      };
+
+      for (let i = 0; i < 16; i++) {
+        for (let j = 0; j < 16; j++) {
+          if (!inside(i, j)) continue;
+          const edge = !inside(i - 1, j) || !inside(i + 1, j) || !inside(i, j - 1) || !inside(i, j + 1);
+          ctx.fillStyle = edge ? '#000' : (shape === 'c' && i > 7 ? color2 : color1);
+          ctx.fillRect(i, j, 1, 1);
+          if (!edge && shape !== 'c' && i === 8) {
+            ctx.fillStyle = 'rgba(0,0,0,0.28)';
+            ctx.fillRect(i, j, 1, 1);
+          }
+        }
+      }
+    }
+
+    function generateSprite(shape, color1, color2) {
+      const c = document.createElement('canvas');
+      c.width = 16;
+      c.height = 16;
+      drawSpriteOnCanvas(c, shape, color1, color2);
+      return c.toDataURL();
+    }
+
+    function updatePreview() {
+      const s = $('shapeSelect').value;
+      const c1 = $('color1Select').value;
+      const c2 = $('color2Select').value;
+      $('color2Wrap').hidden = s !== 'c';
+      $('qtyLabel').textContent = s === 'j' ? 'Cantidad de frascos *' : 'Cantidad de pastillas *';
+      drawSpriteOnCanvas($('previewCanvas'), s, c1, c2);
+    }
+
+    // =========================================================================
+    // Datos y persistencia (localStorage clave: "stock")
+    // =========================================================================
+    function getSampleItems() {
+      return [
+        { n: 'Paracetamol', d: '500 mg', q: 16, s: 'r', img: generateSprite('r', '#f4f4ee', '#f4f4ee'), px: true },
+        { n: 'Ibuprofeno', d: '400 mg', q: 10, s: 'o', img: generateSprite('o', '#ff8fb0', '#ff8fb0'), px: true },
+        { n: 'Cetirizina', d: '10 mg', q: 0, s: 'o', img: generateSprite('o', '#4090e8', '#4090e8'), px: true },
+        { n: 'Jarabe para la tos', d: '120 ml', q: 1, s: 'j', img: generateSprite('j', '#e88020', '#e88020'), px: true },
+        { n: 'Amoxicilina', d: '500 mg', q: 4, s: 'c', img: generateSprite('c', '#e03030', '#ffd830'), px: true }
+      ];
+    }
+
+    function loadItems() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (Array.isArray(parsed) && parsed.length > 0) {
+            items = parsed;
+            return;
+          }
+        }
+      } catch (e) {}
+      items = getSampleItems();
+      saveItems();
+    }
+
+    function saveItems() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(items));
+      } catch (e) {
+        $('statusBarText').textContent = 'No se pudo guardar en localStorage.';
+      }
+      if (cloudDocRef) {
+        const badge = $('syncStatus');
+        badge.textContent = 'Guardando...';
+        badge.style.color = '#b8860b';
+        cloudDocRef.set({
+          items,
+          updatedAt: Date.now()
+        }).then(() => {
+          badge.textContent = 'Nube OK';
+          badge.style.color = 'var(--ok)';
+        }).catch(() => {
+          badge.textContent = 'Solo local';
+          badge.style.color = 'var(--err)';
+        });
+      }
+    }
+
+    function initCloudSync() {
+      const badge = $('syncStatus');
+      if (!cloudDocRef) {
+        badge.textContent = 'Solo local';
+        badge.style.color = 'var(--err)';
+        return;
+      }
+
+      cloudDocRef.onSnapshot((doc) => {
+        if (doc.exists) {
+          const data = doc.data();
+          if (data && Array.isArray(data.items)) {
+            items = data.items;
+            try {
+              localStorage.setItem(STORAGE_KEY, JSON.stringify(items));
+            } catch (e) {}
+            renderList();
+          }
+          badge.textContent = 'Nube OK';
+          badge.style.color = 'var(--ok)';
+        } else {
+          // Primera vez: sube los datos locales actuales a Firestore
+          saveItems();
+        }
+      }, () => {
+        badge.textContent = 'Solo local';
+        badge.style.color = 'var(--err)';
+      });
+    }
+
+    // =========================================================================
+    // Renderizado de la lista, contadores, dropdown y System Monitor
+    // =========================================================================
+    function formatTitle(m) {
+      return m.n + (m.d ? ' ' + m.d : '');
+    }
+
+    function getStatus(m) {
+      if (m.q <= 0) return 'out';
+      const lowLimit = m.s === 'j' ? 1 : 5;
+      return m.q <= lowLimit ? 'low' : 'ok';
+    }
+
+    function updateRestockDropdown() {
+      const sel = $('restockSelect');
+      if (!sel) return;
+      const prev = sel.value;
+      sel.textContent = '';
+      items.forEach((m, idx) => {
+        sel.add(new Option(`${formatTitle(m)} (hay ${m.q})`, idx));
+      });
+      if (items[prev] !== undefined) sel.value = prev;
+    }
+
+    function updateSystemMonitor(okCnt, lowCnt, outCnt, totalUnits) {
+      const total = items.length;
+      const pct = total > 0 ? Math.round(((okCnt + lowCnt) / total) * 100) : 0;
+      const maxBar = Math.max(okCnt, lowCnt, outCnt, 1);
+
+      $('sysmonPct').textContent = `${pct}%`;
+      $('smHealthLabel').textContent = `${pct}%`;
+      $('smProgressFill').style.width = `${pct}%`;
+      $('smOk').textContent = okCnt;
+      $('smLow').textContent = lowCnt;
+      $('smOut').textContent = outCnt;
+      $('smTotalUnits').textContent = totalUnits;
+
+      $('barOk').style.height = `${Math.round((okCnt / maxBar) * 100)}%`;
+      $('barLow').style.height = `${Math.round((lowCnt / maxBar) * 100)}%`;
+      $('barOut').style.height = `${Math.round((outCnt / maxBar) * 100)}%`;
+    }
+
+    function renderList() {
+      const listEl = $('stockList');
+      if (!listEl) return;
+      listEl.textContent = '';
+
+      let okCnt = 0;
+      let lowCnt = 0;
+      let outCnt = 0;
+      let totalUnits = 0;
+
+      items.forEach((m) => {
+        const st = getStatus(m);
+        if (st === 'ok') okCnt++;
+        else if (st === 'low') lowCnt++;
+        else outCnt++;
+        totalUnits += m.q;
+      });
+
+      $('cnt-all').textContent = items.length;
+      $('cnt-ok').textContent = okCnt;
+      $('cnt-low').textContent = lowCnt;
+      $('cnt-out').textContent = outCnt;
+
+      updateRestockDropdown();
+      updateSystemMonitor(okCnt, lowCnt, outCnt, totalUnits);
+
+      const query = ($('searchInput')?.value || '').trim().toLowerCase();
+      const visible = items
+        .map((m, idx) => ({ m, idx, st: getStatus(m) }))
+        .filter(({ m, st }) => {
+          if (currentFilter !== 'all' && st !== currentFilter) return false;
+          if (query && !formatTitle(m).toLowerCase().includes(query)) return false;
+          return true;
+        });
+
+      $('statusBarText').textContent = `${visible.length} de ${items.length} medicina(s) mostradas.`;
+
+      if (visible.length === 0) {
+        const empty = document.createElement('div');
+        empty.className = 'empty-msg';
+        empty.textContent = items.length === 0
+          ? 'Todavía no hay medicinas. Agrega la primera en la pestaña "Agregar nueva".'
+          : 'No hay medicinas que coincidan con el filtro o la búsqueda.';
+        listEl.appendChild(empty);
+        return;
+      }
+
+      visible.forEach(({ m, idx, st }) => {
+        const row = document.createElement('div');
+        row.className = 'med-item win-raised';
+
+        const img = document.createElement('img');
+        img.className = 'med-pic win-sunken ' + (m.px === false ? 'photo-smooth' : 'photo-pixel');
+        img.src = m.img || generateSprite(m.s || 'o', '#f4f4ee', '#f4f4ee');
+        img.alt = formatTitle(m);
+
+        const info = document.createElement('div');
+        info.className = 'med-info';
+
+        const title = document.createElement('div');
+        title.className = 'med-title';
+        title.textContent = formatTitle(m);
+
+        const meta = document.createElement('div');
+        meta.className = 'med-meta';
+
+        const unitTxt = m.s === 'j' ? 'frasco(s)' : 'pastilla(s)';
+        const qtySpan = document.createElement('span');
+        qtySpan.textContent = `${m.q} ${unitTxt}`;
+
+        const badge = document.createElement('span');
+        badge.className = `badge badge-${st}`;
+        badge.textContent = st === 'out' ? 'AGOTADO' : (st === 'low' ? 'POCO' : 'OK');
+
+        meta.append(qtySpan, badge);
+        info.append(title, meta);
+
+        const actions = document.createElement('div');
+        actions.className = 'med-actions';
+
+        const changeQty = (delta) => {
+          const prev = m.q;
+          m.q = Math.max(0, m.q + delta);
+          if (prev > 0 && m.q === 0) playSound('error');
+          else playSound('click');
+          saveItems();
+          renderList();
+        };
+
+        const btnMinus = document.createElement('button');
+        btnMinus.type = 'button';
+        btnMinus.className = 'btn btn-sm';
+        btnMinus.textContent = '−1';
+        btnMinus.onclick = () => changeQty(-1);
+
+        const btnPlus = document.createElement('button');
+        btnPlus.type = 'button';
+        btnPlus.className = 'btn btn-sm';
+        btnPlus.textContent = '+1';
+        btnPlus.onclick = () => changeQty(1);
+
+        let confirmDelete = false;
+        const btnDel = document.createElement('button');
+        btnDel.type = 'button';
+        btnDel.className = 'btn btn-sm';
+        btnDel.textContent = 'Borrar';
+        btnDel.onclick = () => {
+          if (!confirmDelete) {
+            confirmDelete = true;
+            btnDel.textContent = '¿Seguro?';
+            playSound('click');
+            return;
+          }
+          items.splice(idx, 1);
+          playSound('recycle');
+          saveItems();
+          renderList();
+        };
+
+        actions.append(btnMinus, btnPlus, btnDel);
+        row.append(img, info, actions);
+        listEl.appendChild(row);
+      });
+    }
+
+    // =========================================================================
+    // Navegación, menús y modales
+    // =========================================================================
+    function switchTab(tabName) {
+      closeAllMenus();
+      playSound('click');
+      document.querySelectorAll('.tab-btn').forEach((b) => {
+        b.classList.toggle('active', b.dataset.tab === tabName);
+      });
+      document.querySelectorAll('.tab-panel').forEach((p) => {
+        p.classList.toggle('active', p.id === `panel-${tabName}`);
+      });
+      if (tabName === 'agregar') $('medName').focus();
+      if (tabName === 'reponer') updateRestockDropdown();
+    }
+
+    function setFilter(filter) {
+      playSound('click');
+      currentFilter = filter;
+      document.querySelectorAll('.filter-btn').forEach((b) => {
+        b.classList.toggle('active', b.dataset.filter === filter);
+      });
+      renderList();
+    }
+
+    function setViewMode(mode) {
+      closeAllMenus();
+      playSound('click');
+      viewMode = mode;
+      $('stockList').classList.toggle('grid-view', mode === 'grid');
+      $('btnViewList').classList.toggle('pressed', mode === 'list');
+      $('btnViewGrid').classList.toggle('pressed', mode === 'grid');
+    }
+
+    function focusMain() {
+      $('mainWindow').scrollIntoView({ behavior: 'smooth', block: 'start' });
+      playSound('click');
+    }
+
+    function openAlerts() {
+      switchTab('stock');
+      const hasLow = items.some((m) => getStatus(m) === 'low');
+      setFilter(hasLow ? 'low' : 'out');
+    }
+
+    function openGuide() {
+      openInfo(
+        'Guía rápida de Botiquín.exe\n\n' +
+        '1. En "Mi stock" usa −1 al consumir y +1 al sumar.\n' +
+        '2. En "Agregar nueva" dibuja un ícono 16×16 o sube una foto propia.\n' +
+        '3. En "Reponer" suma varias unidades cuando compres medicinas.\n' +
+        '4. Usa Archivo → Exportar copia JSON para respaldar tu lista.'
+      );
+    }
+
+    function openWelcome() {
+      shutdownPC();
+    }
+
+    function openInfo(msg) {
+      closeAllMenus();
+      playSound('click');
+      $('infoModalText').textContent = msg;
+      $('infoModal').hidden = false;
+    }
+
+    function closeInfo() {
+      playSound('click');
+      $('infoModal').hidden = true;
+    }
+
+    function exportJSON() {
+      closeAllMenus();
+      const blob = new Blob([JSON.stringify(items, null, 2)], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = 'botiquin-stock.json';
+      a.click();
+      URL.revokeObjectURL(url);
+      playSound('notify');
+    }
+
+    function restoreSamples() {
+      closeAllMenus();
+      items = getSampleItems();
+      saveItems();
+      setFilter('all');
+      renderList();
+      playSound('tada');
+      openInfo('Se restauraron las 5 medicinas de ejemplo.');
+    }
+
+    function toggleMenu(id, el, ev) {
+      ev.stopPropagation();
+      const dd = $(id);
+      const wasOpen = dd.classList.contains('show');
+      closeAllMenus();
+      if (!wasOpen) {
+        playSound('click');
+        dd.classList.add('show');
+        el.classList.add('open');
+      }
+    }
+
+    function toggleStartMenu(ev) {
+      ev.stopPropagation();
+      const menu = $('startMenu');
+      const wasOpen = menu.classList.contains('show');
+      closeAllMenus();
+      if (!wasOpen) {
+        playSound('click');
+        menu.classList.add('show');
+      }
+    }
+
+    function closeAllMenus() {
+      document.querySelectorAll('.menu-dropdown, .start-menu').forEach((m) => m.classList.remove('show'));
+      document.querySelectorAll('.menu-item').forEach((i) => i.classList.remove('open'));
+    }
+
+    document.addEventListener('click', closeAllMenus);
+
+    function updateClock() {
+      const now = new Date();
+      $('clock').textContent = now.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+    }
+
+    // =========================================================================
+    // Eventos de formularios
+    // =========================================================================
+    function initColorSelects() {
+      const c1 = $('color1Select');
+      const c2 = $('color2Select');
+      COLORS.forEach((c) => {
+        c1.add(new Option(c.label, c.value));
+        c2.add(new Option(c.label, c.value));
+      });
+      c2.value = '#e03030';
+    }
+
+    $('shapeSelect').onchange = updatePreview;
+    $('color1Select').onchange = updatePreview;
+    $('color2Select').onchange = updatePreview;
+
+    $('photoInput').onchange = (e) => {
+      uploadedPhotoData = '';
+      const file = e.target.files[0];
+      if (!file) {
+        $('photoStatus').textContent = '';
+        return;
+      }
+      const img = new Image();
+      const objUrl = URL.createObjectURL(file);
+      img.onload = () => {
+        const canvas = document.createElement('canvas');
+        canvas.width = 112;
+        canvas.height = 112;
+        const size = Math.min(img.width, img.height);
+        canvas.getContext('2d').drawImage(
+          img,
+          (img.width - size) / 2,
+          (img.height - size) / 2,
+          size,
+          size,
+          0,
+          0,
+          112,
+          112
+        );
+        uploadedPhotoData = canvas.toDataURL('image/jpeg', 0.82);
+        URL.revokeObjectURL(objUrl);
+        $('photoStatus').textContent = `Foto cargada: ${file.name}`;
+      };
+      img.onerror = () => {
+        URL.revokeObjectURL(objUrl);
+        $('photoStatus').textContent = 'No se pudo leer la imagen.';
+      };
+      img.src = objUrl;
+    };
+
+    $('clearPhotoBtn').onclick = () => {
+      uploadedPhotoData = '';
+      $('photoInput').value = '';
+      $('photoUrl').value = '';
+      $('photoStatus').textContent = '';
+    };
+
+    $('addForm').onsubmit = (e) => {
+      e.preventDefault();
+      const n = $('medName').value.trim();
+      if (!n) {
+        playSound('error');
+        return;
+      }
+      const doseVal = $('medDose').value.trim();
+      const d = doseVal ? `${doseVal} ${$('medUnit').value}` : '';
+      const q = Math.max(0, parseInt($('medQty').value, 10) || 0);
+      const s = $('shapeSelect').value;
+      const urlVal = $('photoUrl').value.trim();
+      const useCustomPhoto = Boolean(uploadedPhotoData || urlVal);
+      const px = useCustomPhoto ? $('pixelFilterChk').checked : true;
+      const img = uploadedPhotoData || urlVal || $('previewCanvas').toDataURL();
+
+      items.unshift({ n, d, q, s, img, px });
+      playSound('notify');
+      saveItems();
+      e.target.reset();
+      $('medQty').value = '10';
+      uploadedPhotoData = '';
+      $('photoStatus').textContent = '';
+      updatePreview();
+      setFilter('all');
+      switchTab('stock');
+    };
+
+    $('restockForm').onsubmit = (e) => {
+      e.preventDefault();
+      const idx = $('restockSelect').value;
+      const m = items[idx];
+      const add = parseInt($('restockQty').value, 10);
+      if (!m || !(add > 0)) {
+        playSound('error');
+        return;
+      }
+      m.q += add;
+      playSound('tada');
+      saveItems();
+      renderList();
+
+      const timeStr = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+      $('restockStatus').textContent = `✔ Repuesto: ${formatTitle(m)} (+${add}). Total ahora: ${m.q}.`;
+      restockHistory.unshift(`[${timeStr}] ${formatTitle(m)}: +${add} → total ${m.q}`);
+      $('restockLog').textContent = restockHistory.slice(0, 8).join('\n');
+      $('restockQty').value = '';
+    };
+
+    window.onload = function () {
+      initColorSelects();
+      loadItems();
+      updatePreview();
+      setViewMode('list');
+      renderList();
+      initCloudSync();
+      updateClock();
+      setInterval(updateClock, 15000);
+    };
+  </script>
+</body>
+</html>
