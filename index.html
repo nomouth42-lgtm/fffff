@@ -2,6 +2,10 @@
 <html lang="es">
 <head>
   <link rel="icon" type="image/png" href="pastillita.png" />
+  <link rel="apple-touch-icon" href="pastillita.png" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="theme-color" content="#008080" />
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <title>Botiquín.exe - Stock de Pastillas (Windows 95)</title>
@@ -1035,6 +1039,82 @@
       color: #c0c0c0;
     }
 
+    /* Fase 3: Selector de lugar estilo "Iniciar sesión en Windows" */
+    .login-box {
+      width: 100%;
+      max-width: 400px;
+      padding: 2px;
+      box-shadow: 4px 4px 0 rgba(0, 0, 0, 0.55);
+      font-family: var(--font);
+      color: var(--ink);
+    }
+
+    .login-body {
+      padding: 14px;
+      display: grid;
+      gap: 12px;
+      background: var(--face);
+    }
+
+    .login-header {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .login-header-text {
+      font-size: 12px;
+      line-height: 1.4;
+    }
+
+    .location-list {
+      display: grid;
+      gap: 6px;
+      max-height: 180px;
+      overflow-y: auto;
+      padding: 6px;
+      background: var(--field);
+    }
+
+    .location-row {
+      display: flex;
+      align-items: stretch;
+      gap: 4px;
+    }
+
+    .location-btn {
+      flex: 1;
+      min-width: 0;
+      justify-content: space-between;
+      padding: 7px 10px;
+      font-size: 13px;
+      font-weight: bold;
+      text-align: left;
+    }
+
+    .location-btn-left {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      min-width: 0;
+    }
+
+    .location-btn-left span {
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .location-action-btn {
+      padding: 4px 7px;
+      flex-shrink: 0;
+    }
+
+    .add-location-row {
+      display: flex;
+      gap: 6px;
+    }
+
     /* Adaptación móvil / tablet */
     @media (max-width: 980px) {
       .desktop {
@@ -1125,7 +1205,7 @@
             <rect x="7" y="6" width="2" height="6" fill="#e00000"/>
             <rect x="5" y="8" width="6" height="2" fill="#e00000"/>
           </svg>
-          <span>Botiquín.exe — Control de Stock Familiar</span>
+          <span id="mainWindowTitle">Botiquín.exe — Casa</span>
         </div>
         <div class="title-controls">
           <button type="button" class="ctrl-btn" title="Minimizar" onclick="openInfo('Botiquín.exe permanece visible en el escritorio.')">_</button>
@@ -1447,6 +1527,10 @@
         <svg class="ico" viewBox="0 0 16 16"><rect x="2" y="2" width="12" height="12" fill="#ffffcc" stroke="#000" stroke-width="1"/><rect x="4" y="5" width="8" height="1" fill="#000080"/><rect x="4" y="8" width="8" height="1" fill="#555"/></svg>
         Guía rápida
       </div>
+      <div class="menu-option" onclick="openLocationPicker(); closeAllMenus();">
+        <svg class="ico" viewBox="0 0 16 16"><path d="M8 2L2 7h2v7h8V7h2L8 2z" fill="#c0c0c0" stroke="#000" stroke-width="0.9"/><rect x="6" y="9" width="4" height="5" fill="#000080"/></svg>
+        Cambiar lugar...
+      </div>
       <div class="menu-option" onclick="toggleSound(); closeAllMenus();" id="startSoundOption">Silenciar sonido</div>
       <div class="menu-sep"></div>
       <div class="menu-option" onclick="shutdownPC(); closeAllMenus();">
@@ -1517,25 +1601,36 @@ Sistema en espera...</div>
       </div>
       <div class="splash-status" id="splashStatus">Iniciando sistema...</div>
     </div>
-  </div>
 
-  <!-- Modal informativo genérico (sin alert ni confirm) -->
-  <div class="modal-backdrop" id="infoModal" hidden>
-    <div class="modal-box win-raised">
+    <!-- Fase 3: Iniciar sesión (Elegir lugar) -->
+    <div class="login-box win-raised" id="loginPhase" hidden>
       <div class="titlebar">
-        <span>Botiquín.exe</span>
-        <button type="button" class="ctrl-btn" onclick="closeInfo()">×</button>
+        <span>Iniciar sesión en Botiquín</span>
+        <span style="font-size: 11px;">🔑</span>
       </div>
-      <div class="modal-content">
-        <svg width="32" height="32" viewBox="0 0 16 16" shape-rendering="crispEdges" style="flex-shrink:0;">
-          <circle cx="8" cy="8" r="7" fill="#000080" stroke="#000" stroke-width="1"/>
-          <rect x="7" y="4" width="2" height="2" fill="#fff"/>
-          <rect x="7" y="7" width="2" height="5" fill="#fff"/>
-        </svg>
-        <div class="modal-text" id="infoModalText"></div>
-      </div>
-      <div class="modal-actions">
-        <button type="button" class="btn btn-primary" onclick="closeInfo()">Aceptar</button>
+      <div class="login-body">
+        <div class="login-header">
+          <svg width="36" height="36" viewBox="0 0 16 16" shape-rendering="crispEdges" style="flex-shrink:0;">
+            <path d="M8 1L1 7h2v7h10V7h2L8 1z" fill="#e0e0e0" stroke="#000" stroke-width="0.9"/>
+            <rect x="6" y="9" width="4" height="5" fill="#000080"/>
+            <rect x="7" y="4" width="2" height="4" fill="#e00000"/>
+            <rect x="6" y="5" width="4" height="2" fill="#e00000"/>
+          </svg>
+          <div class="login-header-text">
+            <b>¿A qué botiquín deseas entrar?</b><br />
+            Cada lugar tiene su propio inventario en la nube.
+          </div>
+        </div>
+
+        <div class="win-sunken location-list" id="locationList"></div>
+
+        <fieldset>
+          <legend>Agregar otro lugar</legend>
+          <div class="add-location-row">
+            <input type="text" id="newLocationInput" class="win-sunken" placeholder="Ej: Oficina, Playa, Casa de mamá..." />
+            <button type="button" class="btn btn-primary" onclick="addNewLocation()">+ Crear</button>
+          </div>
+        </fieldset>
       </div>
     </div>
   </div>
@@ -1556,25 +1651,32 @@ Sistema en espera...</div>
 
     let db = null;
     let cloudDocRef = null;
+    let locationsDocRef = null;
+    let unsubscribeStock = null;
+    let locations = [
+      { id: 'familia', name: 'Casa' },
+      { id: 'chosica', name: 'Chosica' }
+    ];
+    let currentLocation = { id: 'familia', name: 'Casa' };
     try {
       if (window.firebase) {
         firebase.initializeApp(firebaseConfig);
         db = firebase.firestore();
-        cloudDocRef = db.collection('botiquin').doc('familia');
+        locationsDocRef = db.collection('botiquin').doc('_lugares');
       }
     } catch (e) {
       console.warn('No se pudo inicializar Firebase:', e);
     }
 
     const STORAGE_KEY = 'stock';
+    const LOCATIONS_STORAGE_KEY = 'botiquin_locations';
+
     const COLORS = [
       { value: '#f4f4ee', label: 'Blanca' },
-      { value: '#e8dcc0', label: 'Crema' },
-      { value: '#ffd830', label: 'Amarilla' },
-      { value: '#ff8fb0', label: 'Rosada' },
       { value: '#e03030', label: 'Roja' },
-      { value: '#4090e8', label: 'Celeste' },
-      { value: '#40b060', label: 'Verde' },
+      { value: '#2f6fe4', label: 'Azul' },
+      { value: '#2e9e4f', label: 'Verde' },
+      { value: '#f0c419', label: 'Amarilla' },
       { value: '#e88020', label: 'Naranja' },
       { value: '#9060c8', label: 'Morada' },
       { value: '#8b5a2b', label: 'Marrón' },
@@ -1721,9 +1823,198 @@ Sistema en espera...</div>
       });
 
       setTimeout(() => {
-        $('bootScreen').hidden = true;
+        $('splashPhase').hidden = true;
+        renderLocationPicker();
+        $('loginPhase').hidden = false;
         isBooting = false;
       }, 1780);
+    }
+
+    function openLocationPicker() {
+      closeAllMenus();
+      playSound('click');
+      $('biosPhase').hidden = true;
+      $('splashPhase').hidden = true;
+      renderLocationPicker();
+      $('loginPhase').hidden = false;
+      $('bootScreen').hidden = false;
+    }
+
+    function slugifyLocation(name) {
+      return name
+        .toLowerCase()
+        .normalize('NFD')
+        .replace(/[\u0300-\u036f]/g, '')
+        .replace(/[^a-z0-9]+/g, '-')
+        .replace(/^-+|-+$/g, '') || ('lugar-' + Date.now());
+    }
+
+    function loadLocations() {
+      try {
+        const raw = localStorage.getItem(LOCATIONS_STORAGE_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (Array.isArray(parsed) && parsed.length > 0) {
+            locations = parsed;
+          }
+        }
+      } catch (e) {}
+
+      if (locationsDocRef) {
+        locationsDocRef.onSnapshot((doc) => {
+          if (doc.exists) {
+            const data = doc.data();
+            if (data && Array.isArray(data.list) && data.list.length > 0) {
+              locations = data.list;
+              try {
+                localStorage.setItem(LOCATIONS_STORAGE_KEY, JSON.stringify(locations));
+              } catch (e) {}
+              if (!$('loginPhase').hidden) renderLocationPicker();
+            }
+          } else {
+            saveLocations();
+          }
+        }, () => {});
+      }
+    }
+
+    function saveLocations() {
+      try {
+        localStorage.setItem(LOCATIONS_STORAGE_KEY, JSON.stringify(locations));
+      } catch (e) {}
+      if (locationsDocRef) {
+        locationsDocRef.set({ list: locations, updatedAt: Date.now() }).catch(() => {});
+      }
+    }
+
+    function renderLocationPicker() {
+      const container = $('locationList');
+      if (!container) return;
+      container.textContent = '';
+
+      const houseSvg = '<svg class="ico" style="width:16px;height:16px;" viewBox="0 0 16 16" shape-rendering="crispEdges"><polygon points="8,1 1,7 15,7" fill="#c00000" stroke="#000" stroke-width="0.9"/><rect x="3" y="7" width="10" height="8" fill="#e8dcc0" stroke="#000" stroke-width="0.9"/><rect x="6" y="10" width="4" height="5" fill="#7a4a24" stroke="#000" stroke-width="0.7"/><rect x="10" y="9" width="2" height="2" fill="#4090e8" stroke="#000" stroke-width="0.6"/></svg>';
+      const editSvg = '<svg class="ico" style="width:13px;height:13px;" viewBox="0 0 16 16" shape-rendering="crispEdges"><polygon points="2,11 11,2 14,5 5,14 2,14" fill="#ffdd00" stroke="#000" stroke-width="0.9"/><line x1="9" y1="4" x2="12" y2="7" stroke="#000" stroke-width="1"/></svg>';
+      const delSvg = '<svg class="ico" style="width:13px;height:13px;" viewBox="0 0 16 16" shape-rendering="crispEdges"><rect x="3" y="4" width="10" height="10" fill="#c0c0c0" stroke="#000" stroke-width="0.9"/><rect x="2" y="2" width="12" height="2" fill="#808080" stroke="#000" stroke-width="0.8"/><line x1="6" y1="6" x2="6" y2="12" stroke="#000" stroke-width="1"/><line x1="10" y1="6" x2="10" y2="12" stroke="#000" stroke-width="1"/></svg>';
+
+      locations.forEach((loc, idx) => {
+        const row = document.createElement('div');
+        row.className = 'location-row';
+
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'btn location-btn';
+        btn.innerHTML = `<span class="location-btn-left">${houseSvg}<span>${loc.name}</span></span><span style="font-size:11px; color:#000080;">Entrar →</span>`;
+        btn.onclick = () => enterLocation(loc);
+
+        const editBtn = document.createElement('button');
+        editBtn.type = 'button';
+        editBtn.className = 'btn location-action-btn';
+        editBtn.title = 'Editar nombre';
+        editBtn.innerHTML = editSvg;
+        editBtn.onclick = () => {
+          playSound('click');
+          row.textContent = '';
+          const input = document.createElement('input');
+          input.type = 'text';
+          input.className = 'win-sunken';
+          input.value = loc.name;
+          input.style.flex = '1';
+
+          const saveBtn = document.createElement('button');
+          saveBtn.type = 'button';
+          saveBtn.className = 'btn btn-sm btn-primary';
+          saveBtn.textContent = 'OK';
+          const commitEdit = () => {
+            const newName = input.value.trim();
+            if (!newName) return;
+            loc.name = newName;
+            if (currentLocation.id === loc.id) {
+              currentLocation.name = newName;
+              $('mainWindowTitle').textContent = `Botiquín.exe — ${newName}`;
+            }
+            saveLocations();
+            playSound('notify');
+            renderLocationPicker();
+          };
+          saveBtn.onclick = commitEdit;
+          input.onkeydown = (e) => {
+            if (e.key === 'Enter') commitEdit();
+            if (e.key === 'Escape') renderLocationPicker();
+          };
+
+          const cancelBtn = document.createElement('button');
+          cancelBtn.type = 'button';
+          cancelBtn.className = 'btn btn-sm';
+          cancelBtn.textContent = '×';
+          cancelBtn.onclick = () => renderLocationPicker();
+
+          row.append(input, saveBtn, cancelBtn);
+          input.focus();
+          input.select();
+        };
+
+        let confirmDel = false;
+        const delBtn = document.createElement('button');
+        delBtn.type = 'button';
+        delBtn.className = 'btn location-action-btn';
+        delBtn.title = 'Borrar lugar';
+        delBtn.innerHTML = delSvg;
+        delBtn.onclick = () => {
+          if (locations.length <= 1) {
+            playSound('error');
+            return;
+          }
+          if (!confirmDel) {
+            confirmDel = true;
+            delBtn.textContent = '¿?';
+            playSound('click');
+            return;
+          }
+          locations.splice(idx, 1);
+          saveLocations();
+          playSound('recycle');
+          renderLocationPicker();
+        };
+
+        row.append(btn, editBtn, delBtn);
+        container.appendChild(row);
+      });
+    }
+
+    function addNewLocation() {
+      const input = $('newLocationInput');
+      const name = (input.value || '').trim();
+      if (!name) {
+        playSound('error');
+        return;
+      }
+      const id = slugifyLocation(name);
+      const exists = locations.find((l) => l.id === id);
+      if (exists) {
+        enterLocation(exists);
+        return;
+      }
+      const newLoc = { id, name };
+      locations.push(newLoc);
+      saveLocations();
+      input.value = '';
+      playSound('notify');
+      renderLocationPicker();
+    }
+
+    function enterLocation(loc) {
+      playSound('click');
+      currentLocation = loc;
+      $('mainWindowTitle').textContent = `Botiquín.exe — ${loc.name}`;
+      if (db) {
+        cloudDocRef = db.collection('botiquin').doc(loc.id);
+      }
+      loadItems();
+      setFilter('all');
+      renderList();
+      initCloudSync();
+      $('loginPhase').hidden = true;
+      $('bootScreen').hidden = true;
     }
 
     function shutdownPC() {
@@ -1732,6 +2023,7 @@ Sistema en espera...</div>
       setTimeout(() => {
         $('biosPhase').hidden = false;
         $('splashPhase').hidden = true;
+        $('loginPhase').hidden = true;
         $('splashBar').style.width = '0%';
         $('bootScreen').hidden = false;
       }, 450);
@@ -1832,32 +2124,36 @@ Sistema en espera...</div>
     // =========================================================================
     function getSampleItems() {
       return [
-        { n: 'Paracetamol', d: '500 mg', q: 16, s: 'r', img: generateSprite('r', '#f4f4ee', '#f4f4ee'), px: true },
-        { n: 'Ibuprofeno', d: '400 mg', q: 10, s: 'o', img: generateSprite('o', '#ff8fb0', '#ff8fb0'), px: true },
-        { n: 'Cetirizina', d: '10 mg', q: 0, s: 'o', img: generateSprite('o', '#4090e8', '#4090e8'), px: true },
-        { n: 'Jarabe para la tos', d: '120 ml', q: 1, s: 'j', img: generateSprite('j', '#e88020', '#e88020'), px: true },
-        { n: 'Amoxicilina', d: '500 mg', q: 4, s: 'c', img: generateSprite('c', '#e03030', '#ffd830'), px: true }
+        { n: 'Paracetamol', d: '500 mg', q: 12, s: 'o', img: generateSprite('o', '#f4f4ee', '#f4f4ee'), px: true },
+        { n: 'Ibuprofeno', d: '400 mg', q: 4, s: 'r', img: generateSprite('r', '#e03030', '#e03030'), px: true },
+        { n: 'Amoxicilina', d: '500 mg', q: 0, s: 'c', img: generateSprite('c', '#f0c419', '#e03030'), px: true },
+        { n: 'Cetirizina', d: '10 mg', q: 8, s: 'r', img: generateSprite('r', '#f4f4ee', '#f4f4ee'), px: true },
+        { n: 'Jarabe tos', d: '120 ml', q: 1, s: 'j', img: generateSprite('j', '#8b5a2b', '#8b5a2b'), px: true }
       ];
+    }
+
+    function getStorageKey() {
+      return currentLocation.id === 'familia' ? STORAGE_KEY : `${STORAGE_KEY}_${currentLocation.id}`;
     }
 
     function loadItems() {
       try {
-        const raw = localStorage.getItem(STORAGE_KEY);
+        const raw = localStorage.getItem(getStorageKey());
         if (raw) {
           const parsed = JSON.parse(raw);
-          if (Array.isArray(parsed) && parsed.length > 0) {
+          if (Array.isArray(parsed)) {
             items = parsed;
             return;
           }
         }
       } catch (e) {}
-      items = getSampleItems();
+      items = currentLocation.id === 'familia' ? getSampleItems() : [];
       saveItems();
     }
 
     function saveItems() {
       try {
-        localStorage.setItem(STORAGE_KEY, JSON.stringify(items));
+        localStorage.setItem(getStorageKey(), JSON.stringify(items));
       } catch (e) {
         $('statusBarText').textContent = 'No se pudo guardar en localStorage.';
       }
@@ -1867,9 +2163,10 @@ Sistema en espera...</div>
         badge.style.color = '#b8860b';
         cloudDocRef.set({
           items,
+          name: currentLocation.name,
           updatedAt: Date.now()
         }).then(() => {
-          badge.textContent = 'Nube OK';
+          badge.textContent = `Nube OK (${currentLocation.name})`;
           badge.style.color = 'var(--ok)';
         }).catch(() => {
           badge.textContent = 'Solo local';
@@ -1880,23 +2177,27 @@ Sistema en espera...</div>
 
     function initCloudSync() {
       const badge = $('syncStatus');
+      if (unsubscribeStock) {
+        unsubscribeStock();
+        unsubscribeStock = null;
+      }
       if (!cloudDocRef) {
         badge.textContent = 'Solo local';
         badge.style.color = 'var(--err)';
         return;
       }
 
-      cloudDocRef.onSnapshot((doc) => {
+      unsubscribeStock = cloudDocRef.onSnapshot((doc) => {
         if (doc.exists) {
           const data = doc.data();
           if (data && Array.isArray(data.items)) {
             items = data.items;
             try {
-              localStorage.setItem(STORAGE_KEY, JSON.stringify(items));
+              localStorage.setItem(getStorageKey(), JSON.stringify(items));
             } catch (e) {}
             renderList();
           }
-          badge.textContent = 'Nube OK';
+          badge.textContent = `Nube OK (${currentLocation.name})`;
           badge.style.color = 'var(--ok)';
         } else {
           // Primera vez: sube los datos locales actuales a Firestore
@@ -2314,11 +2615,11 @@ Sistema en espera...</div>
 
     window.onload = function () {
       initColorSelects();
+      loadLocations();
       loadItems();
       updatePreview();
       setViewMode('list');
       renderList();
-      initCloudSync();
       updateClock();
       setInterval(updateClock, 15000);
     };
