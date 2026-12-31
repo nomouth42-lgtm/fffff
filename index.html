@@ -1331,7 +1331,7 @@
 
         <!-- PESTAÑA 2: AGREGAR NUEVA -->
         <div class="tab-panel win-raised" id="panel-agregar">
-          <form id="addForm" class="form-grid">
+          <form id="addForm" class="form-grid" novalidate>
             <fieldset>
               <legend>Datos de la medicina</legend>
               <div class="form-grid">
@@ -1419,7 +1419,7 @@
 
         <!-- PESTAÑA 3: REPONER -->
         <div class="tab-panel win-raised" id="panel-reponer">
-          <form id="restockForm" class="form-grid">
+          <form id="restockForm" class="form-grid" novalidate>
             <fieldset>
               <legend>Sumar unidades recibidas</legend>
               <div class="form-grid">
@@ -1631,6 +1631,29 @@ Sistema en espera...</div>
             <button type="button" class="btn btn-primary" onclick="addNewLocation()">+ Crear</button>
           </div>
         </fieldset>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal de información / Guía / Botones _, □, × -->
+  <div class="modal-backdrop" id="infoModal" hidden>
+    <div class="modal-box win-raised" role="dialog" aria-modal="true" aria-labelledby="infoModalTitle">
+      <div class="titlebar">
+        <span id="infoModalTitle">Botiquín.exe</span>
+        <div class="title-controls">
+          <button type="button" class="ctrl-btn" title="Cerrar" onclick="closeInfo()">×</button>
+        </div>
+      </div>
+      <div class="modal-content">
+        <svg id="infoModalIcon" width="32" height="32" viewBox="0 0 16 16" shape-rendering="crispEdges" style="flex-shrink:0;">
+          <circle cx="8" cy="8" r="7" fill="#000080" stroke="#000" stroke-width="0.6"/>
+          <rect x="7" y="4" width="2" height="2" fill="#fff"/>
+          <rect x="7" y="7" width="2" height="5" fill="#fff"/>
+        </svg>
+        <div class="modal-text" id="infoModalText"></div>
+      </div>
+      <div class="modal-actions">
+        <button type="button" class="btn btn-primary" onclick="closeInfo()">Aceptar</button>
       </div>
     </div>
   </div>
@@ -1985,7 +2008,7 @@ Sistema en espera...</div>
       const input = $('newLocationInput');
       const name = (input.value || '').trim();
       if (!name) {
-        playSound('error');
+        openError('Error al crear lugar', 'Escribe un nombre para el nuevo lugar antes de pulsar "Crear".');
         return;
       }
       const id = slugifyLocation(name);
@@ -2418,26 +2441,45 @@ Sistema en espera...</div>
     function openAlerts() {
       switchTab('stock');
       const hasLow = items.some((m) => getStatus(m) === 'low');
-      setFilter(hasLow ? 'low' : 'out');
+      const hasOut = items.some((m) => getStatus(m) === 'out');
+      if (hasLow) setFilter('low');
+      else if (hasOut) setFilter('out');
+      else {
+        setFilter('all');
+        openInfo('¡Todo en orden! No hay medicinas agotadas ni por agotarse.', 'Alertas');
+      }
     }
 
     function openGuide() {
       openInfo(
-        'Guía rápida de Botiquín.exe\n\n' +
-        '1. En "Mi stock" usa −1 al consumir y +1 al sumar.\n' +
-        '2. En "Agregar nueva" dibuja un ícono 16×16 o sube una foto propia.\n' +
-        '3. En "Reponer" suma varias unidades cuando compres medicinas.\n' +
-        '4. Usa Archivo → Exportar copia JSON para respaldar tu lista.'
+        '1. Mi stock: busca medicinas, filtra por estado y usa -1 / +1 para descontar o sumar.\n\n' +
+        '2. Agregar nueva: escribe el nombre, dosis, cantidad y elige un ícono pixel art o sube tu propia foto.\n\n' +
+        '3. Reponer: cuando compres más de una medicina existente, súmala aquí.\n\n' +
+        '4. Lugares: usa Inicio → Cambiar lugar... para pasar entre Casa, Chosica o crear uno nuevo.',
+        'Guía de uso'
       );
     }
 
-    function openWelcome() {
-      shutdownPC();
-    }
-
-    function openInfo(msg) {
+    function openInfo(msg, title = 'Botiquín.exe') {
       closeAllMenus();
       playSound('click');
+      $('infoModalTitle').textContent = title;
+      $('infoModalIcon').innerHTML =
+        '<circle cx="8" cy="8" r="7" fill="#000080" stroke="#000" stroke-width="0.6"/>' +
+        '<rect x="7" y="4" width="2" height="2" fill="#fff"/>' +
+        '<rect x="7" y="7" width="2" height="5" fill="#fff"/>';
+      $('infoModalText').textContent = msg;
+      $('infoModal').hidden = false;
+    }
+
+    function openError(title, msg) {
+      closeAllMenus();
+      playSound('error');
+      $('infoModalTitle').textContent = title || 'Error';
+      $('infoModalIcon').innerHTML =
+        '<circle cx="8.5" cy="8.5" r="6.5" fill="#555" opacity="0.45"/>' +
+        '<circle cx="7.5" cy="7.5" r="6.5" fill="#e00000" stroke="#000" stroke-width="0.8"/>' +
+        '<path d="M5 5 L10 10 M10 5 L5 10" stroke="#fff" stroke-width="1.8" stroke-linecap="square"/>';
       $('infoModalText').textContent = msg;
       $('infoModal').hidden = false;
     }
@@ -2568,12 +2610,17 @@ Sistema en espera...</div>
       e.preventDefault();
       const n = $('medName').value.trim();
       if (!n) {
-        playSound('error');
+        openError('Error en Botiquín.exe', 'Falta rellenar el campo "Nombre".\nEscribe el nombre de la medicina para poder agregarla.');
+        return;
+      }
+      const rawQty = $('medQty').value.trim();
+      if (rawQty === '' || isNaN(parseInt(rawQty, 10)) || parseInt(rawQty, 10) < 0) {
+        openError('Error en Botiquín.exe', 'Falta rellenar una cantidad válida (0 o mayor).');
         return;
       }
       const doseVal = $('medDose').value.trim();
       const d = doseVal ? `${doseVal} ${$('medUnit').value}` : '';
-      const q = Math.max(0, parseInt($('medQty').value, 10) || 0);
+      const q = Math.max(0, parseInt(rawQty, 10) || 0);
       const s = $('shapeSelect').value;
       const urlVal = $('photoUrl').value.trim();
       const useCustomPhoto = Boolean(uploadedPhotoData || urlVal);
@@ -2598,7 +2645,7 @@ Sistema en espera...</div>
       const m = items[idx];
       const add = parseInt($('restockQty').value, 10);
       if (!m || !(add > 0)) {
-        playSound('error');
+        openError('Error al reponer', 'Selecciona una medicina e indica cuántas unidades llegaron (mínimo 1).');
         return;
       }
       m.q += add;
